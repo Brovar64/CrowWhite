@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>White Crow: Syndicate '93</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-window">
+  <div class="menubar">
+    <span>Файл</span><span>Опции</span><span>Помощь</span>
+  </div>
+
+  <!-- 1. DASHBOARD -->
+  <div class="dashboard-area">
+    <!-- Статы игрока -->
+    <fieldset class="section-box finance-box">
+      <legend>Капитал</legend>
+      <div class="stat-row large">
+        <span>Нал:</span><span class="val" id="money-val">325 $</span>
+      </div>
+      <div class="stat-row warning">
+        <span>Долг:</span><span class="val" id="debt-val">0 $</span>
+      </div>
+      <div class="stat-row">
+        <span>Энергия:</span><span class="val" id="energy-val">⚡3/3</span>
+      </div>
+    </fieldset>
+
+    <!-- Инфо о ходе -->
+    <fieldset class="section-box status-box">
+      <div class="date-info">
+        День <span id="day-num">6</span> (Месяц <span id="month-num">1</span>)
+      </div>
+      <div class="today-action">
+        <div class="label">Текущее событие:</div>
+        <div class="value" id="today-event">Ожидание хода...</div>
+      </div>
+      <div class="dice-area">
+        <div id="dice-visual" class="dice-3d">●</div>
+        <button id="btn-roll" class="btn-roll">ХОД (Бросок)</button>
+      </div>
+    </fieldset>
+  </div>
+
+    <div class="middle-area">
+    <!-- ЛОГ СООБЩЕНИЙ СЛЕВА -->
+    <div id="game-log" class="game-log-sidebar">
+        <div class="log-entry">> Система загружена...</div>
+    </div>
+
+    <!-- ОСНОВНАЯ РАБОЧАЯ ЗОНА -->
+    <div class="main-work-area">
+        <div class="tabs-bar">
+            <button class="tab-btn active" onclick="ui.openTab('bank')">Банк</button>
+            <button class="tab-btn" onclick="ui.openTab('stock')">Биржа</button>
+            <button class="tab-btn" onclick="ui.openTab('cards')">Колода</button>
+            <button class="tab-btn" onclick="ui.openTab('jobs')">Работа</button>
+        </div>
+
+        <div class="workspace-split">
+            <!-- Вкладки -->
+            <fieldset class="content-panel">
+                <legend id="tab-legend">Операции</legend>
+
+                          <!-- Вкладка БАНК -->
+          <div id="tab-bank" class="tab-content active">
+            <div class="bank-grid">
+              <button class="bank-action" onclick="game.takeLoan()">Взять кредит (+500$)</button>
+              <button class="bank-action" onclick="game.repayLoan()">Погасить долг (-500$)</button>
+              <div class="bank-info" id="bank-info-txt">Макс. кредит: 5000$</div>
+            </div>
+            <div class="bank-warning">Внимание: Проценты (10%) начисляются в начале месяца!</div>
+          </div>
+
+                <!-- Вкладка БИРЖА -->
+                <div id="tab-stock" class="tab-content">
+                    <table class="stock-table">
+                        <thead><tr><th>Актив</th><th>Цена</th><th>Твой</th></tr></thead>
+                        <tbody id="stock-list-ui"></tbody>
+                    </table>
+                    <div class="stock-controls">
+                        <button id="btn-buy" onclick="game.tradeStock('buy')">Купить</button>
+                        <button id="btn-sell" onclick="game.tradeStock('sell')">Продать</button>
+                    </div>
+                </div>
+
+                <!-- Вкладка КОЛОДА (Магазин карт) -->
+                <div id="tab-cards" class="tab-content">
+                    <div class="cards-shop-list" id="shop-list">
+                        <!-- Карты для покупки -->
+                    </div>
+                </div>
+
+                <!-- Вкладка РАБОТА -->
+                <div id="tab-jobs" class="tab-content">
+                    <div class="jobs-container" id="jobs-list">
+                        <!-- Список работ -->
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Календарь -->
+            <fieldset class="calendar-panel">
+                <legend>План-график</legend>
+                <div class="calendar-grid-header">
+                    <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                </div>
+                <div class="calendar-grid" id="calendar-grid"></div>
+            </fieldset>
+        </div>
+    </div>
+  </div>
+
+  <!-- 3. КАРТОЧНАЯ ЗОНА (HAND) -->
+  <div class="hand-area-wrapper">
+    <div class="hand-label">ВАШИ КАРТЫ (Разыграйте перед ходом):</div>
+    <div class="hand-container" id="player-hand">
+      <!-- Сюда JS добавит карты -->
+    </div>
+  </div>
+
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

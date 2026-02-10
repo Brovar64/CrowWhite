@@ -1,0 +1,279 @@
+:root {
+    --bg-win: #d4d0c8;
+    --bg-dark: #808080;
+    --win-blue: #000080;
+    --card-bg: #fff;
+}
+
+body {
+    background: #008080;
+    font-family: 'Tahoma', sans-serif;
+    font-size: 11px;
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.main-window {
+    width: 1200px;
+    height: 800px; /* Чуть выше из-за карт */
+    background: var(--bg-win);
+    border: 2px outset #fff;
+    box-shadow: 4px 4px 10px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    padding: 3px;
+}
+
+/* Верхняя часть */
+.menubar { background: var(--bg-win); padding: 2px; border-bottom: 1px solid #808080; margin-bottom: 4px; }
+.dashboard-area { display: flex; height: 90px; gap: 5px; margin-bottom: 5px; }
+.section-box { border: 1px solid #808080; padding: 5px; background: #fff; }
+.finance-box { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.status-box { flex: 1.5; display: flex; gap: 10px; align-items: center; background: #e0e0e0; }
+
+.stat-row { display: flex; justify-content: space-between; }
+.stat-row.large { font-weight: bold; font-size: 14px; color: green; }
+.stat-row.warning { color: red; }
+
+.dice-area { display: flex; flex-direction: column; align-items: center; margin-left: auto; width: 80px; }
+.dice-3d { width: 40px; height: 40px; border: 2px solid #000; background: #fff; font-size: 24px; display: flex; justify-content: center; align-items: center; box-shadow: 3px 3px 0 #888; margin-bottom: 5px; }
+.btn-roll { width: 100%; font-weight: bold; cursor: pointer; }
+
+/* Tabs */
+.middle-area {
+    display: flex;
+    flex: 1; /* Occupy remaining vertical space */
+    min-height: 0; /* For scrolling to work */
+    background: var(--bg-win);
+    border-top: 1px solid #fff;
+    padding-top: 5px;
+}
+
+.game-log-sidebar {
+    width: 240px;
+    flex: 0 0 240px;
+    background: #000;
+    color: #0f0;
+    font-family: 'Courier New', monospace;
+    font-size: 13px; /* Шрифт больше */
+    padding: 10px;
+    overflow-y: auto;
+    border: 2px inset #fff;
+    margin: 0 5px 5px 5px;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-work-area {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0; /* Flexbox fix */
+    min-height: 0;
+}
+
+.tabs-bar { padding: 0 5px; display: flex; gap: 2px; }
+.tab-btn { border: 1px solid #fff; border-right: 1px solid #404040; border-bottom: none; background: var(--bg-win); padding: 3px 10px; cursor: pointer; }
+.tab-btn.active { font-weight: bold; height: 22px; margin-top: -2px; z-index: 2; border-top: 2px solid #fff; }
+
+.workspace-split {
+    display: flex;
+    flex: 1;
+    border-top: 1px solid #fff;
+    padding: 5px;
+    gap: 5px;
+    background: var(--bg-win);
+    min-height: 0;
+}
+
+.log-entry { margin-bottom: 6px; border-bottom: 1px dashed #333; padding-bottom: 2px; }
+
+.content-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden; /* Важно чтобы вложенный контент скроллился, а не растягивал панель */
+}
+.calendar-panel { width: 200px; flex: 0 0 200px; display: flex; flex-direction: column; }
+
+.tab-content { display: none; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 5px; min-height: 0; }
+.tab-content.active { display: block; height: 100%; box-sizing: border-box; }
+
+/* Таблица биржи */
+.stock-table { width: 100%; border-collapse: collapse; background: #fff; border: 2px inset #fff; }
+.stock-table th { background: #c0c0c0; text-align: left; padding: 2px; border: 1px solid #808080; }
+.stock-table td { border: 1px solid #e0e0e0; padding: 2px; cursor: pointer; }
+.stock-table tr.selected { background: var(--win-blue); color: #fff; }
+
+/* Календарь */
+.calendar-grid-header { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; background: #c0c0c0; border: 1px solid #808080; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(5, 1fr); flex: 1; background: #fff; border: 2px inset #fff; }
+.cal-cell { border: 1px dotted #ccc; display: flex; justify-content: center; align-items: center; font-size: 10px; }
+.cal-cell.active { background: var(--win-blue); color: #fff; font-weight: bold; border: 2px outset #fff; }
+.cal-cell.event-bad { background: #ffcccc; }
+.cal-cell.event-good { background: #ccffcc; }
+
+/* --- HAND AREA (Карточки) --- */
+.hand-area-wrapper {
+    height: 130px;
+    background: #808080;
+    border-top: 2px groove #fff;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+}
+.hand-label { color: #fff; font-weight: bold; margin-bottom: 5px; font-size: 10px; }
+.hand-container {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+    height: 100%;
+}
+
+/* Стиль самой карты */
+.game-card {
+    min-width: 90px;
+    width: 90px;
+    height: 100%;
+    background: #fff;
+    border: 1px solid #000;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    cursor: pointer;
+    transition: transform 0.1s;
+    position: relative;
+}
+.game-card:hover { transform: translateY(-5px); border-color: blue; }
+.game-card:active { transform: translateY(0); }
+
+.card-header { font-weight: bold; font-size: 10px; border-bottom: 1px solid #000; margin-bottom: 2px; color: var(--win-blue); }
+.card-desc { font-size: 9px; flex-grow: 1; line-height: 1.1; color: #333; }
+.card-cost { font-weight: bold; font-size: 10px; align-self: flex-end; color: #d00; }
+.game-card.disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(100%); }
+
+.msg-popup {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    background: #ffffe0; border: 1px solid #000; padding: 10px; box-shadow: 5px 5px 0 #000;
+    z-index: 100; display: none; text-align: center;
+}
+
+/* --- ВКЛАДКА РАБОТА --- */
+#tab-jobs.tab-content {
+    padding: 0;
+    overflow-y: auto; /* Добавлено */
+    height: 100%;    /* Добавлено */
+}
+#tab-jobs.tab-content.active {
+    display: block;
+}
+
+#jobs-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); /* Увеличена минимальная ширина карточек */
+    gap: 10px;
+    padding: 10px; /* Увеличим паддинг немного */
+    box-sizing: border-box;
+}
+
+.job-card {
+    border: 1px solid #808080;
+    padding: 8px;
+    background: #fff;
+    box-shadow: 2px 2px 0px #808080;
+    display: flex;
+    flex-direction: column;
+    font-size: 10px;
+    height: auto; /* Карточки будут иметь свою высоту */
+}
+
+.job-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 5px;
+    padding-bottom: 3px;
+}
+
+.job-title {
+    color: var(--win-blue);
+    font-size: 12px;
+}
+
+.job-salary {
+    color: green;
+}
+
+.job-desc {
+    font-style: italic;
+    color: #555;
+    flex-grow: 1;
+    margin: 5px 0;
+}
+
+.job-reqs {
+    font-size: 9px;
+    margin-bottom: 5px;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 4px;
+}
+
+.job-reqs .ok { color: green; font-weight: bold; }
+.job-reqs .red { color: red; text-decoration: line-through; }
+
+.job-perk {
+    font-size: 9px;
+    background: #f0f8ff;
+    padding: 4px;
+    margin-bottom: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+.job-actions {
+    margin-top: auto; /* Push to bottom */
+}
+
+.btn-job {
+    width: 100%;
+    padding: 4px;
+    cursor: pointer;
+    border: 2px outset #fff;
+    background-color: #e0e0e0;
+}
+
+.btn-job:active {
+    border-style: inset;
+}
+
+.btn-job.disabled {
+    background: #c0c0c0;
+    color: #808080;
+    cursor: not-allowed;
+    border-style: inset;
+}
+
+.btn-job.current {
+    background: #4a7d4a;
+    color: #fff;
+    font-weight: bold;
+}
+
+.job-card.locked {
+    opacity: 0.7;
+    background: repeating-linear-gradient(
+        45deg,
+        #f8f8f8,
+        #f8f8f8 5px,
+        #f0f0f0 5px,
+        #f0f0f0 10px
+    );
+}

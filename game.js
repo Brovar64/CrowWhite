@@ -1,0 +1,258 @@
+import { ui } from './ui.js';
+import { CARDS_DB } from './data.js';
+import { Cards } from './cards.js';
+import { Calendar } from './calendar.js';
+import { Stock } from './stock.js';
+import { Bank } from './bank.js';
+import { Jobs } from './jobs.js'; // ADDED
+
+class Game {
+    constructor() {
+        this.money = 500;
+        this.debt = 0;
+        this.energy = 3;
+        this.maxEnergy = 3;
+
+        this.job = null; // Current job
+        this.jobList = Jobs.getJobs(); // Get all jobs to render
+        this.inventory = { // Requirements items
+             'education': false,
+             'car': false,
+             'computer': false
+        };
+
+        this.day = 1;
+        this.currentMonth = 1;
+        this.dayEvents = Calendar.generateMonthEvents(); // Карта событий на месяц
+
+        this.stocks = [
+            { id: 'oil', name: 'Нефть', price: 100, owned: 0 },
+            { id: 'gold', name: 'Золото', price: 50, owned: 0 },
+            { id: 'mmm', name: 'МММ', price: 10, owned: 0 }
+        ];
+
+        // ROGUELITE: Колода и Рука
+        this.deck = Object.keys(CARDS_DB); // Колода теперь просто все доступные карты
+        this.hand = [];
+        this.activeBuffs = [];
+
+        this.init();
+    }
+
+    init() {
+        this.drawHand(3);
+        this.maxEnergy = 3;
+        this.renderAll();
+
+        document.getElementById('btn-roll').addEventListener('click', () => this.makeTurn());
+    }
+
+    // --- ЛОГИКА КАРТ ---
+    drawHand(count) {
+        // Лимит руки - 3 карты
+        const limit = 3;
+        const freeSlots = limit - this.hand.length;
+
+        if (freeSlots <= 0) {
+            ui.log("Рука полна! Карты сгорели.");
+            return; // Больше нельзя брать
+        }
+
+        // Берем не больше, чем есть места
+        const toDraw = Math.min(count, freeSlots);
+        if (toDraw < count) {
+             ui.log(`Места только для ${toDraw} карт.`);
+        }
+
+        const deckKeys = Object.keys(CARDS_DB); // Если колода это ключи
+
+        for(let i=0; i<toDraw; i++) {
+            // Берем случайную карту из полной базы (как бы бесконечная колода пока что)
+            const idx = Math.floor(Math.random() * deckKeys.length);
+            this.hand.push(deckKeys[idx]);
+        }
+        Cards.renderHand(this); // Обновим руку через модуль
+    }
+
+    playCard(cardId, index) {
+        Cards.playCard(this, cardId, index); // Делегируем модулю
+    }
+
+    applyCardEffect(card) {
+        Cards.applyEffect(this, card); // Делегируем
+    }
+
+    // --- ХОД И ДВИЖЕНИЕ ---
+    makeTurn() {
+        // Обычный бросок кубика
+        const roll = Math.floor(Math.random() * 6) + 1;
+        this.movePlayer(roll);
+    }
+
+        movePlayer(steps) {
+        // 1. Анимация кубика
+        const dice = document.getElementById('dice-visual');
+        dice.textContent = ['⚀','⚁','⚂','⚃','⚄','⚅'][steps-1] || steps;
+
+        // 2. Расчет перемещения
+        let newDay = this.day + steps;
+        let isNewMonth = false;
+
+        // 3. Ресурсы и Бонусы
+        let cardsToAdd = 0;
+
+        // Обработка перехода месяца
+        if (newDay > 30) {
+            newDay = newDay - 30; // Перенос остатка дней (32 -> 2)
+            this.currentMonth++;
+            isNewMonth = true;
+
+            // --- Новый Месяц ---
+            this.money -= 100;
+
+            // Salary
+            if (this.job) {
+                this.money += this.job.salary;
+                ui.log(`Зарплата (${this.job.name}): +${this.job.salary}$`);
+            }
+
+            this.energy = this.maxEnergy; // Полное восстановление
+            this.dayEvents = Calendar.generateMonthEvents();
+
+            ui.log(`=== МЕСЯЦ ${this.currentMonth} ===`);
+            ui.log("Налоги (100$) оплачены.");
+
+            Bank.applyInterest(this); // Начисляем проценты
+
+            cardsToAdd += 3; // Бонус месяца
+            ui.log("Бонус месяца: +3 Карты!");
+        } else {
+            // --- Обычный ход ---
+            // Восстановление энергии (+1)
+            if (this.energy < this.maxEnergy) this.energy++;
+
+            // Недельный бонус (если попали на кратный 7 день)
+            if (newDay % 7 === 0) {
+                cardsToAdd += 1;
+                ui.log("Недельный бонус: +1 Карта!");
+            }
+        }
+
+        // Присваиваем новый день
+        this.day = newDay;
+
+        // Job Daily Perk
+        if (this.job) {
+             if (this.job.id === 'janitor') {
+                 if (Math.random() < 0.3) { // 30% chance
+                     this.money += 10;
+                     ui.log('Дворник: Нашел 10$ в снегу!');
+                 }
+             }
+        }
+
+        // Выдача карт
+        if (cardsToAdd > 0) {
+            this.drawHand(cardsToAdd);
+        }
+
+        // 4. События и Рынок
+        this.processEvent();
+        this.marketFluctuation();
+
+        // 5. Рендер всего
+        this.renderAll();
+    }
+
+    processEvent() {
+        Calendar.processEvent(this);
+    }
+
+    generateMonthEvents() {
+        return Calendar.generateMonthEvents();
+    }
+
+    marketFluctuation() {
+        Stock.marketFluctuation(this.stocks);
+    }
+
+    // --- РЕНДЕР ---
+    renderAll() {
+        document.getElementById('money-val').textContent = this.money + ' $';
+        document.getElementById('energy-val').textContent = `⚡${this.energy}/${this.maxEnergy}`;
+        document.getElementById('day-num').textContent = this.day;
+
+        // Исправлен статический месяц
+        const m = document.getElementById('month-num');
+        if(m) m.textContent = this.currentMonth;
+
+        this.renderCalendar();
+        this.renderHand();
+        this.renderStocks();
+        this.renderBank();
+        this.renderJobs(); // Render jobs tab
+    }
+
+    renderJobs() {
+        Jobs.render(this);
+    }
+
+        applyForJob(id) {
+        const oldJob = this.job ? this.job.id : null;
+
+        // Try to apply
+        const result = Jobs.apply(this, id);
+
+        if (result) {
+            ui.log(`Вы устроились на работу: ${this.job.name}`);
+
+            // Recalculate stats based on new job
+            if (this.job.id === 'loader') {
+                this.maxEnergy = 4;
+            } else {
+                this.maxEnergy = 3;
+            }
+
+            if (this.job.id === 'loader' && oldJob !== 'loader') {
+                 ui.log('Ваша выносливость повысилась (4⚡)!');
+            } else if (oldJob === 'loader' && this.job.id !== 'loader') {
+                 ui.log('Спина отдыхает, выносливость в норме (3⚡).');
+                 if (this.energy > this.maxEnergy) this.energy = this.maxEnergy;
+            }
+
+            this.renderAll();
+        } else {
+            ui.log('Не удалось устроиться (нет требований или доступ закрыт).');
+        }
+    }
+
+    renderBank() {
+        Bank.render(this);
+    }
+
+    takeLoan() {
+        Bank.takeLoan(this);
+    }
+
+    repayLoan() {
+        Bank.repayLoan(this);
+    }
+
+    renderHand() {
+        Cards.renderHand(this);
+    }
+
+    renderCalendar() {
+        Calendar.render(this.day, this.dayEvents);
+    }
+
+    renderStocks() {
+        Stock.render(this.stocks, this);
+    }
+
+    tradeStock(type) {
+        Stock.trade(this, type);
+    }
+}
+
+window.onload = () => { window.game = new Game(); window.ui = ui; };
