@@ -1,0 +1,325 @@
+import { ui } from './ui.js';
+import { PC_PARTS, PC_TASKS } from './pc_data.js';
+
+export const PcBuild = {
+    // Current user configuration
+    currentBuild: {
+        cpu: null,
+        gpu: null,
+        hdd: null,
+        monitor: null,
+        sound: null,
+        disk_drive: null,
+        modem: null,
+        software: [] // Installed software IDs
+    },
+
+    init(gameInstance) {
+        // Load existing state if game has saved one (future proofing)
+        if (gameInstance.pcBuild) {
+            this.currentBuild = gameInstance.pcBuild;
+            if (!this.currentBuild.software) this.currentBuild.software = [];
+        } else {
+            // Default empty build
+            this.currentBuild = {
+                cpu: null,
+                gpu: null,
+                hdd: null,
+                monitor: null,
+                sound: null,
+                disk_drive: null,
+                modem: null,
+                software: []
+            };
+        }
+    },
+
+    render(gameInstance) {
+        const container = document.getElementById('tab-pc');
+        if (!container) return;
+
+        let html = '<div class="pc-build-container">';
+        
+        // --- Split View: Left (Specs & OS), Right (Shop & Jobs) ---
+        html += '<div class="pc-columns">';
+
+        // LEFT COLUMN: Specs
+        html += '<div class="pc-left-col">';
+        html += '<div class="pc-specs-panel">';
+        html += '<h3>Мой Компьютер (1990)</h3>';
+        
+        const cpuName = this.currentBuild.cpu ? this.currentBuild.cpu.name : '<span class="missing">Нет процессора</span>';
+        const gpuName = this.currentBuild.gpu ? this.currentBuild.gpu.name : '<span class="missing">Нет видеокарты</span>';
+        const hddName = this.currentBuild.hdd ? `${this.currentBuild.hdd.name} (${this.getFreeSpace()}MB free)` : '<span class="missing">Нет диска</span>';
+        const monName = this.currentBuild.monitor ? this.currentBuild.monitor.name : '<span class="missing">Нет монитора</span>';
+        const sndName = this.currentBuild.sound ? this.currentBuild.sound.name : '<span class="missing">Нет звука</span>';
+        const drvName = this.currentBuild.disk_drive ? this.currentBuild.disk_drive.name : '<span class="missing">Нет привода</span>';
+        const modName = this.currentBuild.modem ? this.currentBuild.modem.name : '<span class="missing">Нет модема</span>';
+
+        html += `<div class="spec-row"><span>CPU:</span> <b>${cpuName}</b></div>`;
+        html += `<div class="spec-row"><span>GPU:</span> <b>${gpuName}</b></div>`;
+        html += `<div class="spec-row"><span>HDD:</span> <b>${hddName}</b></div>`;
+        html += `<div class="spec-row"><span>MON:</span> <b>${monName}</b></div>`;
+        html += `<div class="spec-row"><span>SND:</span> <b>${sndName}</b></div>`;
+        html += `<div class="spec-row"><span>DRV:</span> <b>${drvName}</b></div>`;
+        html += `<div class="spec-row"><span>MOD:</span> <b>${modName}</b></div>`;
+
+        // Calculate Total Power/Rating
+        const power = this.calculatePower();
+        html += `<div class="pc-rating">Рейтинг: <span class="rating-val">${power}</span></div>`;
+        html += '</div>'; // end pc-specs-panel
+
+        // Installed Soft List
+        html += '<div class="pc-soft-panel">';
+        html += '<h4>Установленное ПО</h4>';
+        if (this.currentBuild.software.length === 0) {
+            html += '<div class="soft-empty">Пусто</div>';
+        } else {
+            this.currentBuild.software.forEach(softId => {
+               const soft = PC_PARTS.software.find(s => s.id === softId);
+               if(soft) html += `<div class="soft-installed">- ${soft.name}</div>`;
+            });
+        }
+        html += '</div>'; // end soft-panel
+        html += '</div>'; // end left-col
+
+        // RIGHT COLUMN: Tabs for Shop / Work
+        html += '<div class="pc-right-col">';
+
+        // Sub-tabs
+        html += `
+        <div class="pc-subtabs">
+            <button class="pc-tab-btn active" id="btn-pc-shop" onclick="game.togglePcTab('shop')">Магазин</button>
+            <button class="pc-tab-btn" id="btn-pc-work" onclick="game.togglePcTab('work')">Фриланс</button>
+        </div>
+        `;
+
+        // --- SHOP VIEW ---
+        html += '<div id="pc-view-shop" class="pc-view active">';
+        html += '<div class="pc-shop-list">';
+
+        // Hardware Categories
+        const categories = [
+            { key: 'cpu', label: 'Процессоры' },
+            { key: 'gpu', label: 'Видеокарты' },
+            { key: 'hdd', label: 'Жесткие диски' },
+            { key: 'monitor', label: 'Мониторы' },
+            { key: 'sound', label: 'Звуковые карты' },
+            { key: 'disk_drive', label: 'Дисководы' },
+            { key: 'modem', label: 'Модемы' }
+        ];
+
+        categories.forEach(cat => {
+            html += `<div class="part-category"><h5>${cat.label}</h5><div class="parts-list">`;
+            const parts = PC_PARTS[cat.key];
+            if (parts) {
+                parts.forEach(part => {
+                    if (!part.available) return;
+                    
+                    const isOwned = this.currentBuild[cat.key] && this.currentBuild[cat.key].id === part.id;
+                    const btnClass = isOwned ? 'btn-owned' : (gameInstance.money >= part.cost ? 'btn-buy' : 'btn-disabled');
+                    const btnText = isOwned ? 'Установлено' : `${part.cost}$`;
+                    const onClick = isOwned ? '' : `onclick="game.buyPcPart('${cat.key}', '${part.id}')"`;
+
+                    html += `
+                        <div class="part-item">
+                            <div class="part-info">
+                                <span class="part-name">${part.name}</span>
+                                <span class="part-stat">PWR: ${part.performance || part.capacity || part.quality || 0}</span>
+                            </div>
+                            <button class="shop-btn ${btnClass}" ${onClick}>${btnText}</button>
+                        </div>
+                    `;
+                });
+            }
+            html += `</div></div>`;
+        });
+
+        // Software Shop
+        html += `<div class="part-category"><h5>Софт (Дискета 5.25")</h5><div class="parts-list">`;
+        PC_PARTS.software.forEach(soft => {
+            const isInstalled = this.currentBuild.software.includes(soft.id);
+            const canAfford = gameInstance.money >= soft.cost;
+            const hasSpace = this.getFreeSpace() >= soft.space;
+            // Requirements check
+            let reqMet = true;
+            if (soft.req_os && !this.currentBuild.software.includes(soft.req_os)) reqMet = false; // Need OS
+            if (soft.type === 'os' && !this.currentBuild.cpu) reqMet = false; // OS needs CPU at least
+
+            let btnClass = isInstalled ? 'btn-owned' : (canAfford && hasSpace && reqMet ? 'btn-buy' : 'btn-disabled');
+            let btnText = isInstalled ? 'Установлено' : `${soft.cost}$`;
+
+            if (!hasSpace && !isInstalled) btnText = 'Нет места';
+            if (!reqMet && !isInstalled) btnText = 'Требования!';
+
+            const onClick = (isInstalled || btnClass === 'btn-disabled') ? '' : `onclick="game.buySoftware('${soft.id}')"`;
+
+            html += `
+                <div class="part-item">
+                    <div class="part-info">
+                        <span class="part-name">${soft.name}</span>
+                        <span class="part-stat">${soft.space}MB</span>
+                    </div>
+                    <button class="shop-btn ${btnClass}" ${onClick}>${btnText}</button>
+                </div>
+            `;
+        });
+        html += `</div></div>`; // End soft shop
+
+        html += '</div></div>'; // end pc-shop-list & pc-view-shop
+
+        // --- WORK VIEW ---
+        html += '<div id="pc-view-work" class="pc-view" style="display:none">';
+
+        if (!this.currentBuild.cpu || !this.currentBuild.monitor) {
+             html += '<div class="pc-msg">ПК не работает. Нужен процессор и монитор.</div>';
+        } else if (!this.currentBuild.software.some(id => id === 'os_dos')) {
+             html += '<div class="pc-msg">Система не найдена. Купите и установите MS-DOS.</div>';
+        } else {
+             html += '<div class="tasks-list">';
+             PC_TASKS.forEach(task => {
+                 // Check requirements
+                 let canDo = true;
+                 let reason = '';
+
+                 if (task.req_app && !this.currentBuild.software.includes(task.req_app)) { canDo = false; reason = 'Нужен софт'; }
+                 if (task.req_cpu && (!this.currentBuild.cpu || this.currentBuild.cpu.performance < task.req_cpu)) { canDo = false; reason = 'Слабый CPU'; }
+                 if (task.req_gpu && (!this.currentBuild.gpu || this.currentBuild.gpu.performance < task.req_gpu)) { canDo = false; reason = 'Слабая GPU'; }
+                 if (task.req_modem && !this.currentBuild.modem) { canDo = false; reason = 'Нет модема'; }
+                 if (gameInstance.energy < task.energy) { canDo = false; reason = 'Мало энергии'; }
+
+                 const btnClass = canDo ? 'btn-work' : 'btn-disabled';
+                 const onClick = canDo ? `onclick="game.doPcTask('${task.id}')"` : '';
+
+                 html += `
+                    <div class="task-card">
+                        <div class="task-header">
+                            <span class="task-name">${task.name}</span>
+                            <span class="task-reward">+${task.reward}$</span>
+                        </div>
+                        <div class="task-desc">${task.desc}</div>
+                        <div class="task-cost">⚡ -${task.energy}</div>
+                        <button class="task-btn ${btnClass}" ${onClick}>${canDo ? 'Выполнить' : reason}</button>
+                    </div>
+                 `;
+             });
+             html += '</div>';
+        }
+
+        html += '</div>'; // end pc-view-work
+
+        html += '</div>'; // end right-col
+        html += '</div>'; // end pc-columns
+        html += '</div>'; // end pc-build-container
+
+        container.innerHTML = html;
+    },
+
+    getFreeSpace() {
+        if (!this.currentBuild.hdd) return 0;
+        let used = 0;
+        this.currentBuild.software.forEach(id => {
+            const s = PC_PARTS.software.find(x => x.id === id);
+            if (s) used += s.space;
+        });
+        return this.currentBuild.hdd.capacity - used;
+    },
+
+    buySoftware(gameInstance, softId) {
+        const soft = PC_PARTS.software.find(s => s.id === softId);
+        if (!soft) return;
+
+        if (gameInstance.money >= soft.cost) {
+             gameInstance.money -= soft.cost;
+             this.currentBuild.software.push(softId);
+             gameInstance.pcBuild = this.currentBuild;
+             ui.log(`Установлено: ${soft.name}`);
+             gameInstance.renderAll();
+        }
+    },
+
+    doTask(gameInstance, taskId) {
+        const task = PC_TASKS.find(t => t.id === taskId);
+        if (!task) return;
+
+        if (gameInstance.energy >= task.energy) {
+            gameInstance.energy -= task.energy;
+            gameInstance.money += task.reward;
+            ui.log(`Выполнено: ${task.name} (+${task.reward}$)`);
+            gameInstance.renderAll();
+        } else {
+            ui.log("Не хватает энергии!");
+        }
+    },
+
+    toggleTab(tabName) {
+        // Simple DOM toggle
+        const shop = document.getElementById('pc-view-shop');
+        const work = document.getElementById('pc-view-work');
+        const btnShop = document.getElementById('btn-pc-shop');
+        const btnWork = document.getElementById('btn-pc-work');
+
+        if (tabName === 'shop') {
+            shop.style.display = 'block';
+            work.style.display = 'none';
+            shop.classList.add('active');
+            work.classList.remove('active');
+            btnShop.classList.add('active');
+            btnWork.classList.remove('active');
+        } else {
+            shop.style.display = 'none';
+            work.style.display = 'block';
+            shop.classList.remove('active');
+            work.classList.add('active');
+            btnShop.classList.remove('active');
+            btnWork.classList.add('active');
+        }
+    },
+
+    buyPart(gameInstance, type, partId) {
+        // Find part data
+        const partsList = PC_PARTS[type];
+        const part = partsList.find(p => p.id === partId);
+
+        if (!part) {
+            ui.log("Ошибка: Деталь не найдена.");
+            return;
+        }
+
+        if (this.currentBuild[type] && this.currentBuild[type].id === partId) {
+            ui.log("У вас уже установлена эта деталь.");
+            return;
+        }
+
+        if (gameInstance.money >= part.cost) {
+            gameInstance.money -= part.cost;
+            
+            // Sell old part (half price) if exists
+            if (this.currentBuild[type] && this.currentBuild[type].cost > 0) {
+                const refund = Math.floor(this.currentBuild[type].cost / 2);
+                gameInstance.money += refund;
+                ui.log(`Продано старое (${this.currentBuild[type].name}): +${refund}$`);
+            }
+
+            this.currentBuild[type] = part;
+            gameInstance.pcBuild = this.currentBuild; // Sync with game state
+            
+            ui.log(`Куплено и установлено: ${part.name}`);
+            gameInstance.renderAll();
+        } else {
+            ui.log("Недостаточно денег!");
+        }
+    },
+
+    calculatePower() {
+        let score = 0;
+        if (this.currentBuild.cpu) score += (this.currentBuild.cpu.performance * 10);
+        if (this.currentBuild.gpu) score += (this.currentBuild.gpu.performance * 10);
+        if (this.currentBuild.hdd) score += Math.floor(this.currentBuild.hdd.capacity / 2); // 10MB = 5 pts
+        if (this.currentBuild.monitor) score += (this.currentBuild.monitor.quality * 5);
+        if (this.currentBuild.sound) score += (this.currentBuild.sound.quality * 3);
+        if (this.currentBuild.disk_drive) score += (this.currentBuild.disk_drive.speed * 3);
+        if (this.currentBuild.modem) score += (this.currentBuild.modem.speed * 5);
+        return score;
+    }
+};

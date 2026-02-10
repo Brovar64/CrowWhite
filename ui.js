@@ -1,15 +1,14 @@
 export const ui = {
     log: (msg) => {
         const log = document.getElementById('game-log');
+        if (!log) return;
+        
         const div = document.createElement('div');
         div.className = 'log-entry';
 
-        // Получаем текущее время игры (можно просто реальное для начала, или игровой день)
-        // Для атмосферы возьмем дату с игрового дня если есть доступ к game, или просто формат [Day X]
-        // Поскольку ui.js не знает про game, будем передавать или использовать глобал (пока по-простому)
-        // Но лучше просто добавить счетчик
-
-        const dateStr = window.game ? `[День ${window.game.day}]` : '[SYS]';
+        // Получаем текущее время игры
+        const day = window.game ? window.game.day : 0;
+        const dateStr = `[День ${day}]`;
 
         div.textContent = `${dateStr} ${msg}`;
         log.appendChild(div);
@@ -17,26 +16,41 @@ export const ui = {
     },
 
     openTab: (id) => {
+        // 1. Скрыть все вкладки
         document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
+        
+        // 2. Показать целевую
         const target = document.getElementById('tab-'+id);
         if(target) target.classList.add('active');
         
+        // 3. Убрать активность со всех кнопок
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        // Находим кнопку, которая вызвала событие, если это возможно, или просто подсвечиваем нужную
-        // В данном случае мы полагаемся на то, что логика клика будет обработана
+
+        // 4. Добавить активность нужной кнопке (поиск по onclick)
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => {
+            const attr = btn.getAttribute('onclick');
+            // Простая проверка, содержит ли onclick имя таба
+            if (attr && attr.includes(`'${id}'`)) {
+                btn.classList.add('active');
+            }
+        });
+
+        // 5. Обновить заголовок легенды
+        const legends = {
+            'bank': 'Финансы',
+            'stock': 'Биржа',
+            'cards': 'Колода',
+            'jobs': 'Рынок труда',
+            'pc': 'Сборка ПК'
+        };
+        const legendEl = document.getElementById('tab-legend');
+        if (legendEl) {
+            legendEl.textContent = legends[id] || 'Инфо';
+        }
     },
     
-    // Хелпер для инициализации кнопок табов, чтобы убрать onclick из HTML
     initTabs: () => {
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                // Получаем id из атрибута или текста, но лучше добавить data-target
-                // Для совместимости с текущим HTML распарсим onclick или просто сделаем маппинг
-                // Но проще пока оставить глобальный ui, или переписать HTML.
-                // Сделаем просто подсветку при клике:
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                e.target.classList.add('active');
-            });
-        });
+        // Оставим пустым, так как onclick в HTML работает
     }
 };

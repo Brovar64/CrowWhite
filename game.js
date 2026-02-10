@@ -4,7 +4,8 @@ import { Cards } from './cards.js';
 import { Calendar } from './calendar.js';
 import { Stock } from './stock.js';
 import { Bank } from './bank.js';
-import { Jobs } from './jobs.js'; // ADDED
+import { Jobs } from './jobs.js';
+import { PcBuild } from './pc.js'; // ADDED
 
 class Game {
     constructor() {
@@ -31,6 +32,13 @@ class Game {
             { id: 'mmm', name: 'МММ', price: 10, owned: 0 }
         ];
 
+        this.pcBuild = { // PC Config
+            cpu: null,
+            gpu: null,
+            hdd: null,
+            monitor: null
+        };
+
         // ROGUELITE: Колода и Рука
         this.deck = Object.keys(CARDS_DB); // Колода теперь просто все доступные карты
         this.hand = [];
@@ -42,6 +50,7 @@ class Game {
     init() {
         this.drawHand(3);
         this.maxEnergy = 3;
+        PcBuild.init(this); // Init PC
         this.renderAll();
 
         document.getElementById('btn-roll').addEventListener('click', () => this.makeTurn());
@@ -191,6 +200,27 @@ class Game {
         this.renderStocks();
         this.renderBank();
         this.renderJobs(); // Render jobs tab
+        this.renderPc(); // Render PC tab
+    }
+
+    renderPc() {
+        PcBuild.render(this);
+    }
+
+    buyPcPart(type, id) {
+        PcBuild.buyPart(this, type, id);
+    }
+
+    buySoftware(id) {
+        PcBuild.buySoftware(this, id);
+    }
+
+    doPcTask(id) {
+        PcBuild.doTask(this, id);
+    }
+
+    togglePcTab(tab) {
+        PcBuild.toggleTab(tab);
     }
 
     renderJobs() {
