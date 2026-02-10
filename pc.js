@@ -1,5 +1,5 @@
 import { ui } from './ui.js';
-import { PC_PARTS, PC_TASKS } from './pc_data.js';
+import { PC_PARTS, PC_TASKS, BBS_LIST } from './pc_data.js';
 
 export const PcBuild = {
     // Current user configuration
@@ -13,6 +13,9 @@ export const PcBuild = {
         modem: null,
         software: [] // Installed software IDs
     },
+
+    // BBS State
+    currentBbs: null,
 
     init(gameInstance) {
         // Load existing state if game has saved one (future proofing)
@@ -91,6 +94,7 @@ export const PcBuild = {
         <div class="pc-subtabs">
             <button class="pc-tab-btn active" id="btn-pc-shop" onclick="game.togglePcTab('shop')">Магазин</button>
             <button class="pc-tab-btn" id="btn-pc-work" onclick="game.togglePcTab('work')">Фриланс</button>
+            <button class="pc-tab-btn" id="btn-pc-bbs" onclick="game.togglePcTab('bbs')">BBS (Сеть)</button>
         </div>
         `;
 
@@ -208,12 +212,200 @@ export const PcBuild = {
 
         html += '</div>'; // end pc-view-work
 
+        // --- BBS VIEW ---
+        html += '<div id="pc-view-bbs" class="pc-view" style="display:none">';
+        this.renderBBS(gameInstance, html); // Helper
+        html += '</div>';
+
         html += '</div>'; // end right-col
         html += '</div>'; // end pc-columns
         html += '</div>'; // end pc-build-container
 
         container.innerHTML = html;
     },
+
+    // Override main render to inject BBS properly
+    // Actually let's just use DOM manipulation after innerHTML set in main render
+    // Or just construct string here.
+
+    renderBBS(game, containerHtml) {
+        // We will append to the container in the main render function?
+        // Let's just return string
+        // But wait, render() uses container.innerHTML = html.
+        // So I need to add BBS HTML to the main html string.
+        // Let's fix structure.
+    },
+
+    // --- Logic for Tabs ---
+
+    toggleTab(tabName) {
+        const tabs = ['shop', 'work', 'bbs'];
+        tabs.forEach(t => {
+            const el = document.getElementById('pc-view-' + t);
+            const btn = document.getElementById('btn-pc-' + t);
+            if (t === tabName) {
+                if(el) el.style.display = 'block';
+                if(el) el.classList.add('active');
+                if(btn) btn.classList.add('active');
+            } else {
+                if(el) el.style.display = 'none';
+                if(el) el.classList.remove('active');
+                if(btn) btn.classList.remove('active');
+            }
+        });
+
+        // Special init for BBS if opened
+        if (tabName === 'bbs') {
+            this.updateBbsView();
+        }
+    },
+
+    updateBbsView() {
+        const container = document.getElementById('pc-view-bbs');
+        if (!container) return;
+
+        // 1. Check Modem & Soft
+        const hasModem = this.currentBuild.modem && this.currentBuild.modem.id !== 'modem_none';
+        const hasTerm = this.currentBuild.software.includes('app_modem');
+
+        if (!hasModem) {
+            container.innerHTML = '<div class="bbs-screen error">ОШИБКА: Модем не обнаружен.<br>Купите модем в магазине.</div>';
+            return;
+        }
+        if (!hasTerm) {
+            container.innerHTML = '<div class="bbs-screen error">ОШИБКА: Терминал не установлен.<br>Установите "Term (BBS)".</div>';
+            return;
+        }
+
+        // 2. Main BBS Screen
+        if (!this.currentBbs) {
+            // Server List
+            let html = '<div class="bbs-screen term">';
+            html += '<div class="term-header">ATDT... CONNECT 1200 BAUD... OK</div>';
+            html += '<div class="term-list">';
+            html += '<div>Доступные сети (Цена входа: 5$):</div>';
+
+            BBS_LIST.forEach(bbs => {
+               // Check requirements (e.g. modem speed level)
+               const modemSpeed = this.currentBuild.modem.speed; // 1 or 2
+               const canConnect = modemSpeed >= bbs.req_level;
+
+               const btnClass = canConnect ? 'term-btn' : 'term-btn disabled';
+               const click = canConnect ? `onclick="game.connectBbs('${bbs.id}')"` : '';
+               const status = canConnect ? '[CONNECT]' : '[LOW SIGNAL]';
+
+               html += `
+                <div class="bbs-item">
+                    <span class="bbs-name">${bbs.name} (${bbs.phone})</span>
+                    <span class="bbs-desc">${bbs.desc}</span>
+                    <button class="${btnClass}" ${click}>${status}</button>
+                </div>
+               `;
+            });
+
+            html += '</div></div>';
+            container.innerHTML = html;
+        } else {
+            // Inside a BBS
+            const bbs = this.currentBbs;
+            let html = `<div class="bbs-screen term">`;
+            html += `<div class="term-header">Подключено к: ${bbs.name} <button class="term-exit" onclick="game.disconnectBbs()">[EXIT]</button></div>`;
+            html += `<div class="term-content">`;
+
+            bbs.content.forEach((item, idx) => {
+                html += `<div class="term-entry">`;
+
+                if (item.type === 'news' || item.type === 'rumor') {
+                    html += `<div class="entry-title">[NEWS] ${item.title}</div>`;
+                    html += `<div class="entry-text">${item.text}</div>`;
+                    // Auto-apply effect if not applied yet? (Usually on click)
+                    // Let's make button "Read" to spend energy
+                    html += `<button class="term-action" onclick="game.bbsAction('${idx}')">Читать (-${item.energy}⚡)</button>`;
+                } else if (item.type === 'file') {
+                    html += `<div class="entry-title">[FILE] ${item.name} (${item.size}MB)</div>`;
+                    html += `<div class="entry-text">Risk: ${item.risk * 100}% Virus</div>`;
+
+                    // Check if already installed
+                    const isInstalled = this.currentBuild.software.includes(item.id);
+                    if (isInstalled) {
+                        html += `<div class="entry-status">Установлено</div>`;
+                    } else {
+                        html += `<button class="term-action" onclick="game.bbsAction('${idx}')">Скачать (-${item.energy}⚡)</button>`;
+                    }
+                }
+
+                html += `</div>`;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+    },
+
+    connectBbs(gameInstance, bbsId) {
+        if (gameInstance.money >= 5) {
+            gameInstance.money -= 5;
+            this.currentBbs = BBS_LIST.find(b => b.id === bbsId);
+            ui.log(`Подключение к ${this.currentBbs.name}... (-5$)`);
+            gameInstance.renderAll(); // Will trigger render -> updateBbsView
+        } else {
+            ui.log("Нет денег на телефонный звонок (5$).");
+        }
+    },
+
+    disconnectBbs() {
+        this.currentBbs = null;
+        this.updateBbsView(); // Just update view, no need for full render
+    },
+
+    bbsAction(gameInstance, index) {
+        if (!this.currentBbs) return;
+        const item = this.currentBbs.content[index];
+
+        if (gameInstance.energy >= item.energy) {
+            gameInstance.energy -= item.energy;
+
+            if (item.type === 'rumor') {
+                // Apply market effect
+                // Assume simple logic for now
+                // We need to access stocks. Let's pass gameInstance completely.
+                const stock = gameInstance.stocks.find(s => s.id === item.effect.target);
+                if (stock) {
+                    stock.price = Math.floor(stock.price * item.effect.val);
+                    ui.log(`Инсайд сработал! ${stock.name} теперь стоит ${stock.price}$`);
+                }
+            } else if (item.type === 'news') {
+                 ui.log(`Прочитано: ${item.text}`);
+            } else if (item.type === 'file') {
+                 // Check space
+                 if (this.getFreeSpace() >= item.size) {
+                     // Virus check
+                     const roll = Math.random();
+                     const hasAntivirus = this.currentBuild.software.includes('app_antivirus');
+                     const risk = hasAntivirus ? item.risk / 2 : item.risk;
+
+                     if (roll < risk) {
+                         ui.log("ВИРУС! Система повреждена!");
+                         // Format C: (Remove DOS)
+                         this.currentBuild.software = [];
+                         this.disconnectBbs();
+                     } else {
+                         this.currentBuild.software.push(item.id);
+                         ui.log(`Скачано: ${item.name}`);
+                     }
+                 } else {
+                     ui.log("Нет места на диске!");
+                     return; // Don't spend energy if fail? well, we spent it on downloading attempt
+                 }
+            }
+
+            gameInstance.renderAll();
+        } else {
+            ui.log("Не хватает энергии!");
+        }
+    },
+
+    // ... existing buySoftware, doTask ...
 
     getFreeSpace() {
         if (!this.currentBuild.hdd) return 0;
@@ -249,30 +441,6 @@ export const PcBuild = {
             gameInstance.renderAll();
         } else {
             ui.log("Не хватает энергии!");
-        }
-    },
-
-    toggleTab(tabName) {
-        // Simple DOM toggle
-        const shop = document.getElementById('pc-view-shop');
-        const work = document.getElementById('pc-view-work');
-        const btnShop = document.getElementById('btn-pc-shop');
-        const btnWork = document.getElementById('btn-pc-work');
-
-        if (tabName === 'shop') {
-            shop.style.display = 'block';
-            work.style.display = 'none';
-            shop.classList.add('active');
-            work.classList.remove('active');
-            btnShop.classList.add('active');
-            btnWork.classList.remove('active');
-        } else {
-            shop.style.display = 'none';
-            work.style.display = 'block';
-            shop.classList.remove('active');
-            work.classList.add('active');
-            btnShop.classList.remove('active');
-            btnWork.classList.add('active');
         }
     },
 

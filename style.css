@@ -448,6 +448,38 @@ body {
     font-size: 10px;
     border: 1px outset #fff;
 }
-.btn-work { background: #cfc; }
-.btn-work:active { border-style: inset; }
+/* BBS Terminal */
+.bbs-screen {
+    background: #000;
+    color: #0f0;
+    font-family: 'Courier New', monospace;
+    padding: 10px;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+.bbs-screen.error { color: #f00; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+.term-header { border-bottom: 1px dashed #0f0; margin-bottom: 10px; padding-bottom: 5px; display: flex; justify-content: space-between; }
+.term-exit { background: #f00; color: #fff; border: 1px solid #fff; cursor: pointer; font-size: 10px; }
+
+.term-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.bbs-item { border: 1px solid #0f0; padding: 5px; display: flex; flex-direction: column; gap: 2px; }
+.bbs-name { font-weight: bold; }
+.bbs-desc { font-size: 10px; color: #080; }
+
+.term-btn { background: #000; color: #0f0; border: 1px solid #0f0; cursor: pointer; align-self: flex-start; padding: 2px 5px; margin-top: 3px; }
+.term-btn:hover { background: #0f0; color: #000; }
+.term-btn.disabled { border-color: #555; color: #555; cursor: not-allowed; }
+.term-btn.disabled:hover { background: #000; color: #555; }
+
+.term-content { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.term-entry { border: 1px dotted #080; padding: 5px; }
+.entry-title { font-weight: bold; margin-bottom: 2px; }
+.entry-text { font-size: 10px; margin-bottom: 5px; color: #aaa; }
+.entry-status { color: #888; font-style: italic; }
+
+.term-action { background: #008; color: #fff; border: 1px solid #fff; cursor: pointer; font-size: 10px; }
+
 

@@ -41,7 +41,8 @@ export const PC_PARTS = {
         { id: 'app_basic', name: 'BASIC', type: 'app', space: 2, cost: 30, req_os: 'os_dos' },
         { id: 'app_paint', name: 'Paintbrush', type: 'app', space: 3, cost: 40, req_os: 'os_dos', req_gpu: 2 }, // EGA required
         { id: 'game_tetris', name: 'Tetris', type: 'game', space: 1, cost: 15, req_os: 'os_dos' },
-        { id: 'app_modem', name: 'Term (BBS)', type: 'app', space: 1, cost: 25, req_os: 'os_dos', req_modem: 1 }
+        { id: 'app_modem', name: 'Term (BBS)', type: 'app', space: 1, cost: 25, req_os: 'os_dos', req_modem: 1 },
+        { id: 'app_antivirus', name: 'Aidstest 1.0', type: 'app', space: 1, cost: 50, req_os: 'os_dos' }
     ]
 };
 
@@ -50,4 +51,39 @@ export const PC_TASKS = [
     { id: 'task_calc', name: 'Расчеты в BASIC', reward: 30, energy: 2, time: 0, req_app: 'app_basic', req_cpu: 2, desc: 'Нужен 286 проц.' },
     { id: 'task_design', name: 'Рисование логотипа', reward: 50, energy: 2, time: 0, req_app: 'app_paint', req_gpu: 2, desc: 'Нужна EGA карта.' },
     { id: 'task_hack_simple', name: 'Взлом пароля (BBS)', reward: 40, energy: 2, time: 0, req_app: 'app_modem', req_modem: 1, desc: 'Нужен модем.' }
+];
+
+export const BBS_LIST = [
+    {
+        id: 'bbs_city',
+        name: 'City News BBS',
+        phone: '555-0101',
+        desc: 'Новости, погода, слухи.',
+        req_level: 0,
+        content: [
+            { type: 'news', title: 'Прогноз погоды', text: 'Завтра солнечно. Хороший день для прогулок.', energy: 1 },
+            { type: 'rumor', title: 'Слухи Биржи', text: 'Говорят, Нефть пойдет вверх!', energy: 1, effect: { type: 'market', target: 'oil', val: 1.2 } }
+        ]
+    },
+    {
+        id: 'bbs_warez',
+        name: 'Dark Alley (Warez)',
+        phone: '555-6666',
+        desc: 'Пиратский софт. Осторожно, вирусы!',
+        req_level: 1, // Need modem 1200+
+        content: [
+            { type: 'file', id: 'app_paint', name: 'Paintbrush (Cracked)', size: 3, risk: 0.3, energy: 2 },
+            { type: 'file', id: 'game_tetris', name: 'Tetris (Cracked)', size: 1, risk: 0.2, energy: 1 }
+        ]
+    },
+    {
+        id: 'bbs_chat',
+        name: 'Hacker Chat',
+        phone: '555-1337',
+        desc: 'Элитный чат. Нужен быстрый модем.',
+        req_level: 2, // Need modem 2400+
+        content: [
+            { type: 'job', title: 'Заказ: Взлом базы', reward: 100, energy: 2, req_cpu: 3 }
+        ]
+    }
 ];

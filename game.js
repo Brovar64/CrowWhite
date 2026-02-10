@@ -223,6 +223,18 @@ class Game {
         PcBuild.toggleTab(tab);
     }
 
+    connectBbs(id) {
+        PcBuild.connectBbs(this, id);
+    }
+
+    disconnectBbs() {
+        PcBuild.disconnectBbs();
+    }
+
+    bbsAction(idx) {
+        PcBuild.bbsAction(this, idx);
+    }
+
     renderJobs() {
         Jobs.render(this);
     }
