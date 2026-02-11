@@ -1,20 +1,35 @@
 import { ui } from './ui.js';
+import { CONFIG } from './config.js';
 
 export const Bank = {
+    // These now serve as baseline references or initial configs
     MAX_LOAN: 50000,
-    STEP: 5000,
-    RATE: 0.1, // 10%
+    STEP: CONFIG.BANK.LOAN_STEP,
+    RATE: CONFIG.BANK.INTEREST_RATE,
 
     takeLoan: (game) => {
-        if (game.debt >= Bank.MAX_LOAN) {
-            ui.log("Банк: Кредитный лимит (50000₽) исчерпан.");
+        // Recalculate dynamic limit based on current economy
+        const currentLimit = game.getRubCost(CONFIG.BANK.BASE_LIMIT); // e.g. 500$ * rate
+
+        if (game.debt >= currentLimit) {
+            ui.log(`Банк: Кредитный лимит (${currentLimit}₽) исчерпан.`);
             return;
         }
         
         // Не даем взять больше лимита
         let amount = Bank.STEP;
-        if (game.debt + amount > Bank.MAX_LOAN) {
-            amount = Bank.MAX_LOAN - game.debt;
+        // Adjust step if needed? For now keep fixed step or dynamic?
+        // Let's make step dynamic too (e.g. 50$)
+        const dynamicStep = game.getRubCost(50);
+        amount = dynamicStep;
+
+        if (game.debt + amount > currentLimit) {
+            amount = currentLimit - game.debt;
+        }
+
+        if (amount <= 0) {
+             ui.log("Банк: Лимит исчерпан.");
+             return;
         }
 
         game.money += amount;
@@ -29,8 +44,9 @@ export const Bank = {
             return;
         }
 
-        // Пытаемся отдать 5000 или весь остаток долга
-        let amount = Bank.STEP;
+        const dynamicStep = game.getRubCost(50);
+        let amount = dynamicStep;
+
         if (game.debt < amount) amount = game.debt;
 
         if (game.money < amount) {
@@ -72,10 +88,11 @@ export const Bank = {
         if (game.debt > 0) {
             const interest = Math.ceil(game.debt * Bank.RATE);
             game.debt += interest;
-            ui.log(`Банк: Начислены проценты (10%): +${interest}₽ к долгу.`);
+            ui.log(`Банк: Начислены проценты (${Bank.RATE*100}%): +${interest}₽ к долгу.`);
 
-            // Если долг превысил критическую массу
-            if (game.debt > Bank.MAX_LOAN * 1.5) {
+            // Если долг превысил критическую массу (dynamic)
+            const currentLimit = game.getRubCost(CONFIG.BANK.BASE_LIMIT);
+            if (game.debt > currentLimit * 1.5) {
                 ui.log("КОЛЛЕКТОРЫ: Ваш долг слишком велик! Ждите гостей...");
             }
         }
@@ -85,20 +102,17 @@ export const Bank = {
         const debtEl = document.getElementById('debt-val');
         if (debtEl) {
             debtEl.textContent = `${game.debt} ₽`;
-            // Можно добавить класс warning если долг есть
             if (game.debt > 0) debtEl.parentNode.classList.add('warning');
             else debtEl.parentNode.classList.remove('warning');
         }
         
         // Обновляем инфо в табе банка
         const infoEl = document.getElementById('bank-info-txt');
-        // Bank limit is also inflated
-        const limit = game.getSalary(500); // Dynamic limit based on salary index
-        Bank.MAX_LOAN = limit;
+        const currentLimit = game.getRubCost(CONFIG.BANK.BASE_LIMIT);
 
         if (infoEl) {
-            const free = Bank.MAX_LOAN - game.debt;
-            infoEl.textContent = `Доступно: ${free}₽ / Лимит: ${Bank.MAX_LOAN}₽`;
+            const free = Math.max(0, currentLimit - game.debt);
+            infoEl.textContent = `Доступно: ${free}₽ / Лимит: ${currentLimit}₽`;
         }
 
         const rateEl = document.getElementById('bank-rate');

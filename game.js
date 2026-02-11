@@ -7,24 +7,24 @@ import { Bank } from './bank.js';
 import { Jobs } from './jobs.js';
 import { PcBuild } from './pc.js';
 import { Business } from './business.js';
+import { CONFIG } from './config.js';
 
 class Game {
     constructor() {
-        this.money = 5000; // Rubles (inflation adjustment starter)
-        this.dollars = 0;  // U.E.
-        this.exchangeRate = 100; // 1$ = 100 Rubles
-        this.debt = 0;
+        this.money = CONFIG.START.MONEY;
+        this.dollars = CONFIG.START.DOLLARS;
+        this.exchangeRate = CONFIG.START.EXCHANGE_RATE;
+        this.debt = CONFIG.START.DEBT;
 
         // Settings for economy
         this.economy = {
-            salaryLag: 0.6, // Зарплата индексируется только на 60% от роста курса
-            localInflation: 0.8 // Местные товары (еда/бизнес) растут на 80% от курса
+            salaryLag: CONFIG.ECONOMY.SALARY_LAG,
+            localInflation: CONFIG.ECONOMY.LOCAL_INFLATION
         };
 
-        this.energy = 3;
-        this.energy = 3;
-        this.maxEnergy = 3;
-        this.mood = 100; // Настроение 0-100%
+        this.energy = CONFIG.START.ENERGY;
+        this.maxEnergy = CONFIG.START.MAX_ENERGY;
+        this.mood = CONFIG.START.MOOD;
 
         this.job = null; // Current job
         this.jobList = Jobs.getJobs(); // Get all jobs to render
@@ -181,7 +181,7 @@ class Game {
 
             ui.log(`=== МЕСЯЦ ${this.currentMonth} ===`);
             // Tax: Base 10$, localized
-            const tax = this.getRubCost(10);
+            const tax = this.getRubCost(CONFIG.ECONOMY.TAX_BASE);
             ui.log(`Налоги (${tax}₽) оплачены.`);
             this.money -= tax;
 
@@ -246,7 +246,7 @@ class Game {
         if(this.exchangeRate < 10) this.exchangeRate = 10;
 
         // Inflation Event Check (Black Tuesday) - low chance
-        if (Math.random() < 0.05) { // 5% chance
+        if (Math.random() < CONFIG.ECONOMY.BLACK_TUESDAY_CHANCE) {
              ui.log("ЧЕРНЫЙ ВТОРНИК! Рубль обвалился!");
              this.money = Math.floor(this.money / 2);
              this.exchangeRate = Math.floor(this.exchangeRate * 2);
