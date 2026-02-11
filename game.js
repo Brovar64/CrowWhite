@@ -67,6 +67,7 @@ class Game {
         this.drawHand(3);
         this.maxEnergy = 3;
         PcBuild.init(this); // Init PC
+        Bank.init(this);
         this.renderAll();
 
         document.getElementById('btn-roll').addEventListener('click', () => this.makeTurn());
@@ -185,7 +186,7 @@ class Game {
             ui.log(`Налоги (${tax}₽) оплачены.`);
             this.money -= tax;
 
-            Bank.applyInterest(this); // Начисляем проценты
+            Bank.applyInterest(this); // Начисляем проценты по кредиту
 
             cardsToAdd += 3; // Бонус месяца
             ui.log("Бонус месяца: +3 Карты!");
@@ -224,6 +225,7 @@ class Game {
         this.processEvent();
         this.marketFluctuation();
         Business.processDay(this);
+        Bank.processDay(this); // Начисление % по вкладам
 
         // 5. Рендер всего
         this.renderAll();
@@ -368,6 +370,14 @@ class Game {
 
     repayLoan() {
         Bank.repayLoan(this);
+    }
+
+    makeDeposit() {
+        Bank.makeDeposit(this);
+    }
+
+    withdrawDeposit() {
+        Bank.withdrawDeposit(this);
     }
 
     renderHand() {

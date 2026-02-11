@@ -70,18 +70,50 @@
 
                           <!-- Вкладка БАНК -->
           <div id="tab-bank" class="tab-content active">
-            <div class="bank-grid">
-               <!-- Currency Exchange -->
-               <div class="exchange-rate">Курс: 1$ = <span id="bank-rate">100</span> ₽</div>
-               <button class="bank-action" onclick="game.buyDollars()">Купить 100$</button>
-               <button class="bank-action" onclick="game.sellDollars()">Продать 100$</button>
+            <div class="bank-container">
+                <!-- ТАБЛО КУРСОВ (LED-стиль) -->
+                <div class="bank-board">
+                    <div class="board-header">ОБМЕН ВАЛЮТЫ "МММ-ИНВЕСТ"</div>
+                    <div class="board-row">
+                        <span class="currency">USD</span>
+                        <div class="rates">
+                            <span class="label">ПОКУПКА:</span> <span class="led-digits red" id="rate-buy">100.00</span>
+                            <span class="label">ПРОДАЖА:</span> <span class="led-digits green" id="rate-sell">105.00</span>
+                        </div>
+                    </div>
+                </div>
 
-               <hr>
-              <button class="bank-action" onclick="game.takeLoan()">Взять кредит (+5000₽)</button>
-              <button class="bank-action" onclick="game.repayLoan()">Погасить долг (-5000₽)</button>
-              <div class="bank-info" id="bank-info-txt">Макс. кредит: 50000₽</div>
+                <div class="bank-operations">
+                    <fieldset class="bank-section">
+                        <legend>Валютные операции</legend>
+                        <div class="op-controls">
+                            <input type="number" id="exchange-amount" value="100" min="10" step="10">
+                            <button class="btn-bank buy" onclick="game.buyDollars()">КУПИТЬ $</button>
+                            <button class="btn-bank sell" onclick="game.sellDollars()">ПРОДАТЬ $</button>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="bank-section">
+                        <legend>Кредит (10%/мес)</legend>
+                        <div class="bank-stat">Долг: <span id="bank-debt-val" class="red">0 ₽</span></div>
+                        <div class="bank-stat">Лимит: <span id="bank-limit-val">50000 ₽</span></div>
+                        <div class="op-controls">
+                            <button class="btn-bank loan" onclick="game.takeLoan()">ВЗЯТЬ</button>
+                            <button class="btn-bank repay" onclick="game.repayLoan()">ПОГАСИТЬ</button>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="bank-section">
+                        <legend>Депозит (1%/день)</legend>
+                        <div class="bank-stat">На счете: <span id="bank-deposit-val" class="green">0 ₽</span></div>
+                        <div class="op-controls">
+                            <input type="number" id="deposit-amount" value="1000" min="100" step="100">
+                            <button class="btn-bank deposit" onclick="game.makeDeposit()">ВНЕСТИ</button>
+                            <button class="btn-bank withdraw" onclick="game.withdrawDeposit()">СНЯТЬ</button>
+                        </div>
+                    </fieldset>
+                </div>
             </div>
-            <div class="bank-warning">Внимание: Проценты (10%) начисляются в начале месяца!</div>
           </div>
 
                 <!-- Вкладка БИРЖА -->

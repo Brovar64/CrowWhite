@@ -118,7 +118,132 @@ body {
 .cal-cell.event-bad { background: #ffcccc; }
 .cal-cell.event-good { background: #ccffcc; }
 
-/* --- HAND AREA (Карточки) --- */
+/* --- БАНК --- */
+.bank-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 10px;
+    background: #e0e0e0;
+    border: 1px solid #fff;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* Табло */
+.bank-board {
+    background: #000;
+    color: red;
+    border: 5px solid #444;
+    padding: 10px;
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 0 5px red;
+    text-align: center;
+    box-shadow: inset 0 0 20px #000;
+}
+
+.board-header {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: yellow;
+    text-shadow: 0 0 5px yellow;
+    letter-spacing: 2px;
+}
+
+.board-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px dashed #555;
+    padding-top: 5px;
+}
+
+.currency {
+    font-size: 24px;
+    font-weight: bold;
+    color: lime;
+    text-shadow: 0 0 5px lime;
+}
+
+.rates {
+    display: flex;
+    gap: 20px;
+}
+
+.led-digits {
+    font-size: 20px;
+    font-weight: bold;
+    background: #220000;
+    padding: 2px 5px;
+    border: 1px solid #500;
+}
+.led-digits.green { color: lime; text-shadow: 0 0 5px lime; background: #002200; border-color: #050; }
+.led-digits.red { color: red; text-shadow: 0 0 5px red; }
+
+.label {
+    font-size: 10px;
+    color: #888;
+    vertical-align: middle;
+}
+
+/* Операции */
+.bank-operations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bank-section {
+    flex: 1;
+    min-width: 200px;
+    background: #d4d0c8;
+    border: 2px groove #fff;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.bank-stat {
+    font-size: 11px;
+    font-weight: bold;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 2px;
+    display: flex;
+    justify-content: space-between;
+}
+.bank-stat span.red { color: red; }
+.bank-stat span.green { color: green; }
+
+.op-controls {
+    display: flex;
+    gap: 5px;
+    margin-top: auto;
+}
+
+.op-controls input {
+    width: 60px;
+    font-size: 11px;
+    border: 2px inset #fff;
+}
+
+.btn-bank {
+    flex: 1;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    border: 2px outset #fff;
+    padding: 3px;
+    text-align: center;
+}
+.btn-bank:active { border-style: inset; }
+
+.btn-bank.buy { background: #fee; color: #800; }
+.btn-bank.sell { background: #efe; color: #080; }
+.btn-bank.loan { background: #fcc; }
+.btn-bank.repay { background: #ccf; }
+.btn-bank.deposit { background: #cfc; }
+.btn-bank.withdraw { background: #ffc; }
 .hand-area-wrapper {
     height: 130px;
     background: #808080;
