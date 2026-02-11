@@ -5,19 +5,19 @@ const EVENTS_DB = [
         id: 'raid_tax', 
         type: 'bad', 
         text: 'Налоговая проверка! Пришлось "решить вопрос".', 
-        money: -60 
+        money: -6000
     },
     { 
         id: 'raid_bandits', 
         type: 'bad', 
         text: 'Братки в малиновых пиджаках требуют долю за крышу.', 
-        money: -80 
+        money: -8000
     },
     { 
         id: 'pc_virus', 
         type: 'bad', 
         text: 'Поймал вирус "Win95.CIH". Система рухнула, работа встала.', 
-        money: -20,
+        money: -2000,
         energy: -1
     },
     { 
@@ -30,7 +30,7 @@ const EVENTS_DB = [
         id: 'mouse_ball', 
         type: 'bad', 
         text: 'Кто-то спер шарик из мышки. Невозможно работать.', 
-        money: -10 
+        money: -1000
     },
     { 
         id: 'fido_troll', 
@@ -42,7 +42,7 @@ const EVENTS_DB = [
         id: 'gopniks', 
         type: 'bad', 
         text: 'Гопота у ларька отжала мелочь и пейджер.', 
-        money: -30,
+        money: -3000,
         energy: -1
     },
 
@@ -51,7 +51,7 @@ const EVENTS_DB = [
         id: 'freelance_1c', 
         type: 'good', 
         text: 'Настроил бухгалтеру 1С. Легкие деньги.', 
-        money: 80 
+        money: 8000
     },
     { 
         id: 'doom_win', 
@@ -63,20 +63,20 @@ const EVENTS_DB = [
         id: 'install_win', 
         type: 'good', 
         text: 'Переустановил Windows соседу. Оплатили пивом и деньгами.', 
-        money: 40,
+        money: 4000,
         energy: 1
     },
     { 
         id: 'found_stash', 
         type: 'good', 
         text: 'Нашел заначку в старом системном блоке.', 
-        money: 100 
+        money: 10000
     },
     { 
         id: 'sold_floppy', 
         type: 'good', 
         text: 'Успешно продал коробку дискет Verbatim.', 
-        money: 50 
+        money: 5000
     },
     { 
         id: 'sysadmin_beer', 

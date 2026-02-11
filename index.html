@@ -15,13 +15,16 @@
   <div class="dashboard-area">
     <!-- Статы игрока -->
     <fieldset class="section-box finance-box">
-      <legend>Капитал</legend>
-      <div class="stat-row large">
-        <span>Нал:</span><span class="val" id="money-val">325 $</span>
-      </div>
-      <div class="stat-row warning">
-        <span>Долг:</span><span class="val" id="debt-val">0 $</span>
-      </div>
+              <legend>Капитал</legend>
+        <div class="stat-row large">
+          <span>Нал:</span><span class="val" id="money-val">5000 ₽</span>
+        </div>
+        <div class="stat-row large">
+          <span>У.Е.:</span><span class="val" id="dollars-val">0 $</span>
+        </div>
+        <div class="stat-row warning">
+          <span>Долг:</span><span class="val" id="debt-val">0 ₽</span>
+        </div>
       <div class="stat-row">
         <span>Энергия:</span><span class="val" id="energy-val">⚡3/3</span>
       </div>
@@ -68,9 +71,15 @@
                           <!-- Вкладка БАНК -->
           <div id="tab-bank" class="tab-content active">
             <div class="bank-grid">
-              <button class="bank-action" onclick="game.takeLoan()">Взять кредит (+500$)</button>
-              <button class="bank-action" onclick="game.repayLoan()">Погасить долг (-500$)</button>
-              <div class="bank-info" id="bank-info-txt">Макс. кредит: 5000$</div>
+               <!-- Currency Exchange -->
+               <div class="exchange-rate">Курс: 1$ = <span id="bank-rate">100</span> ₽</div>
+               <button class="bank-action" onclick="game.buyDollars()">Купить 100$</button>
+               <button class="bank-action" onclick="game.sellDollars()">Продать 100$</button>
+
+               <hr>
+              <button class="bank-action" onclick="game.takeLoan()">Взять кредит (+5000₽)</button>
+              <button class="bank-action" onclick="game.repayLoan()">Погасить долг (-5000₽)</button>
+              <div class="bank-info" id="bank-info-txt">Макс. кредит: 50000₽</div>
             </div>
             <div class="bank-warning">Внимание: Проценты (10%) начисляются в начале месяца!</div>
           </div>

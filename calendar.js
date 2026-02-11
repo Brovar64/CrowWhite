@@ -65,7 +65,7 @@ export const Calendar = {
         if (evt.money) {
             game.money += evt.money;
             const sign = evt.money > 0 ? '+' : '';
-            ui.log(`${evt.text} (${sign}${evt.money}$)`);
+            ui.log(`${evt.text} (${sign}${evt.money}₽)`);
         }
         if (evt.energy) {
             game.energy += evt.energy;

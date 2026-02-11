@@ -74,10 +74,10 @@ applyEffect: (game, card) => {
     }
 
     if (card.type === 'market') {
-        const s = game.stocks.find(x => x.id === card.target);
-        if(s) s.price = Math.round(s.price * card.val);
-        ui.log(`Слух: ${s.name} теперь стоит ${s.price}$`);
-    } else if(card.type === 'buff') {
+                  const s = game.stocks.find(x => x.id === card.target);
+          if(s) s.price = Math.round(s.price * card.val);
+          ui.log(`Слух: ${s.name} теперь стоит ${s.price}₽`);
+      } else if(card.type === 'buff') {
         game.activeBuffs.push(card.effect);
         ui.log("Защита активирована!");
     }

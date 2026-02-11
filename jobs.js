@@ -5,7 +5,7 @@ export const ASSETS_DB = [
         id: 'strength',
         name: 'Качалка',
         desc: 'Месячный абонемент. Дает Силу.',
-        cost: 50,
+        cost: 500, // Inflation
         req_item: 'strength',
         isInfo: false
     },
@@ -13,7 +13,7 @@ export const ASSETS_DB = [
         id: 'education',
         name: 'Курсы Менеджера',
         desc: 'Диплом о высшем (почти).',
-        cost: 500,
+        cost: 5000,
         req_item: 'education',
         isInfo: false
     },
@@ -21,7 +21,8 @@ export const ASSETS_DB = [
         id: 'car',
         name: 'ВАЗ-2109',
         desc: 'Вишневая девятка.',
-        cost: 1500,
+        cost: 2000, // Changed to DOLLARS
+        currency: 'dollars',
         req_item: 'car',
         isInfo: false
     },
@@ -29,7 +30,8 @@ export const ASSETS_DB = [
         id: 'jacket',
         name: 'Малиновый Пиджак',
         desc: 'Символ власти.',
-        cost: 3000,
+        cost: 1000, // Changed to DOLLARS
+        currency: 'dollars',
         req_item: 'jacket',
         isInfo: false
     },
@@ -47,16 +49,16 @@ export const JOBS_DB = [
     {
         id: 'janitor',
         name: 'Дворник',
-        salary: 150,
+        salary: 1500,
         prestige: 1,
         desc: 'Метла, снег и свежий воздух. Никаких требований.',
         req: {},
-        perk: { name: 'Находки', desc: 'Шанс найти мелочь (10$) каждый день.' }
+        perk: { name: 'Находки', desc: 'Шанс найти мелочь (100₽) каждый день.' }
     },
     {
         id: 'loader',
         name: 'Грузчик',
-        salary: 300,
+        salary: 3000,
         prestige: 5,
         desc: 'Тяжело, но платят сразу. Спина будет болеть.',
         req: { strength: true }, 
@@ -65,7 +67,7 @@ export const JOBS_DB = [
     {
         id: 'driver',
         name: 'Бомбила',
-        salary: 600,
+        salary: 6000,
         prestige: 20,
         desc: 'Развоз пьяных клиентов по ночам.',
         req: { car: true },
@@ -74,7 +76,7 @@ export const JOBS_DB = [
     {
         id: 'manager',
         name: 'Менеджер',
-        salary: 1200,
+        salary: 12000,
         prestige: 50,
         desc: 'Офис, кондиционер, пасьянс "Косынка".',
         req: { education: true, computer: true },
@@ -83,7 +85,7 @@ export const JOBS_DB = [
     {
         id: 'director',
         name: 'Директор "Рога и Копыта"',
-        salary: 5000,
+        salary: 50000,
         prestige: 100,
         desc: 'Малиновый пиджак и уважение.',
         req: { education: true, car: true, jacket: true },
@@ -126,6 +128,10 @@ export class Jobs {
             const itemEl = document.createElement('div');
             itemEl.className = 'asset-item';
             
+            // Валюта
+            const currencySign = asset.currency === 'dollars' ? '$' : '₽';
+            const costVal = asset.cost;
+
             let actionHtml = '';
             if (asset.isInfo) {
                  if (owned) {
@@ -137,9 +143,16 @@ export class Jobs {
                  if (owned) {
                      actionHtml = '<span class="asset-owned">Куплено</span>';
                  } else {
-                     const canAfford = game.money >= asset.cost;
+                     // Check affordability
+                     let canAfford = false;
+                     if(asset.currency === 'dollars') {
+                         canAfford = game.dollars >= asset.cost;
+                     } else {
+                         canAfford = game.money >= asset.cost;
+                     }
+
                      const btnClass = canAfford ? 'btn-asset' : 'btn-asset disabled';
-                     actionHtml = `<button class="${btnClass}" onclick="game.buyAsset('${asset.id}')">${asset.cost}$</button>`;
+                     actionHtml = `<button class="${btnClass}" onclick="game.buyAsset('${asset.id}')">${costVal}${currencySign}</button>`;
                  }
             }
 
@@ -202,7 +215,7 @@ export class Jobs {
             el.innerHTML = `
                 <div class="job-header">
                     <span class="job-title">${job.name}</span>
-                    <span class="job-salary">${job.salary}$/мес</span>
+                    <span class="job-salary">${job.salary}₽/мес</span>
                 </div>
                 <div class="job-desc">${job.desc}</div>
                 ${reqHtml}
@@ -233,13 +246,24 @@ export class Jobs {
             return;
         }
 
-        if (game.money >= asset.cost) {
-            game.money -= asset.cost;
-            game.inventory[asset.req_item] = true;
-            ui.log(`Куплено: ${asset.name}`);
-            game.renderAll();
+        if (asset.currency === 'dollars') {
+             if (game.dollars >= asset.cost) {
+                 game.dollars -= asset.cost;
+                 game.inventory[asset.req_item] = true;
+                 ui.log(`Куплено за ${asset.cost}$: ${asset.name}`);
+                 game.renderAll();
+             } else {
+                 ui.log("Недостаточно долларов (У.Е.)!");
+             }
         } else {
-            ui.log("Недостаточно денег!");
+             if (game.money >= asset.cost) {
+                 game.money -= asset.cost;
+                 game.inventory[asset.req_item] = true;
+                 ui.log(`Куплено: ${asset.name}`);
+                 game.renderAll();
+             } else {
+                 ui.log("Недостаточно денег!");
+             }
         }
     }
 

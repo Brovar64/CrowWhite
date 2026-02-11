@@ -4,7 +4,7 @@ export const Stock = {
         tbody.innerHTML = '';
         stocks.forEach((s, idx) => {
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td>${s.name}</td><td>${s.price}$</td><td>${s.owned}</td>`;
+            tr.innerHTML = `<td>${s.name}</td><td>${s.price}₽</td><td>${s.owned}</td>`;
             tr.onclick = () => {
                 // Простой выбор строки
                 document.querySelectorAll('.stock-table tr').forEach(r => r.classList.remove('selected'));

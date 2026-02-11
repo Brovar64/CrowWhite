@@ -10,7 +10,9 @@ import { Business } from './business.js';
 
 class Game {
     constructor() {
-        this.money = 500;
+        this.money = 5000; // Rubles (inflation adjustment starter)
+        this.dollars = 0;  // U.E.
+        this.exchangeRate = 100; // 1$ = 100 Rubles
         this.debt = 0;
         this.energy = 3;
         this.maxEnergy = 3;
@@ -33,9 +35,9 @@ class Game {
         this.dayEvents = Calendar.generateMonthEvents(); // Карта событий на месяц
 
         this.stocks = [
-            { id: 'oil', name: 'Нефть', price: 100, owned: 0 },
-            { id: 'gold', name: 'Золото', price: 50, owned: 0 },
-            { id: 'mmm', name: 'МММ', price: 10, owned: 0 }
+            { id: 'oil', name: 'Нефть', price: 10000, owned: 0 },
+            { id: 'gold', name: 'Золото', price: 5000, owned: 0 },
+            { id: 'mmm', name: 'МММ', price: 1000, owned: 0 }
         ];
 
         this.pcBuild = { // PC Config
@@ -145,14 +147,15 @@ class Game {
             // Salary
             if (this.job) {
                 this.money += this.job.salary;
-                ui.log(`Зарплата (${this.job.name}): +${this.job.salary}$`);
+            ui.log(`Зарплата (${this.job.name}): +${this.job.salary}₽`);
             }
 
             this.energy = this.maxEnergy; // Полное восстановление
             this.dayEvents = Calendar.generateMonthEvents();
 
             ui.log(`=== МЕСЯЦ ${this.currentMonth} ===`);
-            ui.log("Налоги (100$) оплачены.");
+            ui.log("Налоги (1000₽) оплачены.");
+            this.money -= 1000;
 
             Bank.applyInterest(this); // Начисляем проценты
 
@@ -205,13 +208,26 @@ class Game {
         return Calendar.generateMonthEvents();
     }
 
+    // --- ХОРОШИЕ СОБЫТИЯ (GOOD) ---
     marketFluctuation() {
         Stock.marketFluctuation(this.stocks);
+        // Currency Fluctuation
+        const change = 1 + (Math.random() - 0.45) * 0.2; // Tendency to grow
+        this.exchangeRate = Math.floor(this.exchangeRate * change);
+        if(this.exchangeRate < 10) this.exchangeRate = 10;
+
+        // Inflation Event Check (Black Tuesday) - low chance
+        if (Math.random() < 0.05) { // 5% chance
+             ui.log("ЧЕРНЫЙ ВТОРНИК! Рубль обвалился!");
+             this.money = Math.floor(this.money / 2);
+             this.exchangeRate = Math.floor(this.exchangeRate * 2);
+        }
     }
 
     // --- РЕНДЕР ---
     renderAll() {
-        document.getElementById('money-val').textContent = this.money + ' $';
+        document.getElementById('money-val').textContent = this.money + ' ₽';
+        document.getElementById('dollars-val').textContent = this.dollars + ' $';
         document.getElementById('energy-val').textContent = `⚡${this.energy}/${this.maxEnergy} | 😊${this.mood}%`;
         document.getElementById('day-num').textContent = this.day;
 
@@ -303,6 +319,14 @@ class Game {
         } else {
             ui.log('Не удалось устроиться (нет требований или доступ закрыт).');
         }
+    }
+
+    buyDollars() {
+        Bank.buyDollars(this);
+    }
+
+    sellDollars() {
+        Bank.sellDollars(this);
     }
 
     renderBank() {

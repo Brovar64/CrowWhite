@@ -23,10 +23,10 @@ export class Business {
         });
 
         // Add daily income
-        if (totalIncome > 0) {
-            game.money += totalIncome;
-            ui.log(`Бизнес: +${totalIncome}$`);
-        }
+                  if (totalIncome > 0) {
+              game.money += totalIncome;
+              ui.log(`Бизнес: +${totalIncome}₽`);
+          }
 
         // Racket check (Weekly check or random?)
         // Spec says: "Раз в неделю приходят бандиты"
@@ -70,14 +70,14 @@ export class Business {
              // Снизим базовую ставку, чтобы не было слишком жестко
              const tribute = totalRisk * 25;
 
-             if (game.money >= tribute) {
-                 game.money -= tribute;
-                 ui.log(`Пришлось отстегнуть браткам: -${tribute}$`);
-             } else {
-                 game.money = 0;
-                 ui.log(`Братки забрали всё из кассы! (0$)`);
-                 // Maybe damage business?
-             }
+               if (game.money >= tribute) {
+      game.money -= tribute;
+      ui.log(`Пришлось отстегнуть браткам: -${tribute}₽`);
+  } else {
+      game.money = 0;
+      ui.log(`Братки забрали всё из кассы! (0₽)`);
+      // Maybe damage business?
+  }
         }
     }
 
@@ -112,15 +112,15 @@ export class Business {
         
         Object.values(BUSINESS_DB).forEach(biz => {
             const item = document.createElement('div');
-            item.className = 'shop-item';
-            item.innerHTML = `
-                <div class="name">${biz.name}</div>
-                <div class="cost">${biz.cost}$</div>
-                <div class="income">Доход: ${biz.income}$/день</div>
-                <div class="risk">Риск: ${biz.risk}</div>
-                <button onclick="game.buyBusiness('${biz.id}')">Купить</button>
-            `;
-            shopDiv.appendChild(item);
+              item.className = 'shop-item';
+  item.innerHTML = `
+      <div class="name">${biz.name}</div>
+      <div class="cost">${biz.cost}₽</div>
+      <div class="income">Доход: ${biz.income}₽/день</div>
+      <div class="risk">Риск: ${biz.risk}</div>
+      <button onclick="game.buyBusiness('${biz.id}')">Купить</button>
+  `;
+  shopDiv.appendChild(item);
         });
         container.appendChild(shopDiv);
 
@@ -134,11 +134,11 @@ export class Business {
         } else {
             game.businesses.forEach(b => {
                 const bData = BUSINESS_DB[b.type];
-                const div = document.createElement('div');
-                div.className = 'owned-item';
-                div.textContent = `${b.name} (Доход: ${bData.income}$)`;
-                ownedDiv.appendChild(div);
-            });
+                                  const div = document.createElement('div');
+                  div.className = 'owned-item';
+                  div.textContent = `${b.name} (Доход: ${bData.income}₽)`;
+                  ownedDiv.appendChild(div);
+              });
         }
         container.appendChild(ownedDiv);
     }
