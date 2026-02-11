@@ -54,14 +54,16 @@
 
     <!-- ОСНОВНАЯ РАБОЧАЯ ЗОНА -->
     <div class="main-work-area">
-        <div class="tabs-bar">
-            <button class="tab-btn active" onclick="ui.openTab('bank')">Банк</button>
-            <button class="tab-btn" onclick="ui.openTab('stock')">Биржа</button>
-            <button class="tab-btn" onclick="ui.openTab('cards')">Колода</button>
-            <button class="tab-btn" onclick="ui.openTab('jobs')">Работа</button>
-            <button class="tab-btn" onclick="ui.openTab('business')">Бизнес</button>
-            <button class="tab-btn" onclick="ui.openTab('pc')">Компьютер</button>
-        </div>
+    <div class="tabs-bar">
+        <button class="tab-btn active" onclick="ui.openTab('bank')">Банк</button>
+        <button class="tab-btn" onclick="ui.openTab('stock')">Биржа</button>
+        <button class="tab-btn" onclick="ui.openTab('cards')">Колода</button>
+        <button class="tab-btn" onclick="ui.openTab('jobs')">Работа</button>
+        <button class="tab-btn" onclick="ui.openTab('business')">Бизнес</button>
+        <button class="tab-btn" onclick="ui.openTab('pc')">Компьютер</button>
+        <button class="tab-btn" onclick="ui.openTab('education')">Учеба</button>
+        <button class="tab-btn" onclick="ui.openTab('property')">Имущество</button>
+    </div>
 
         <div class="workspace-split">
             <!-- Вкладки -->
@@ -150,6 +152,22 @@
                 <!-- Вкладка КОМПЬЮТЕР -->
                 <div id="tab-pc" class="tab-content">
                     <!-- Сюда рендерится сборка ПК -->
+                </div>
+
+                <!-- Вкладка ОБРАЗОВАНИЕ -->
+                <div id="tab-education" class="tab-content">
+                    <div class="lifestyle-section">
+                        <h3>Образование</h3>
+                        <div id="education-list" class="lifestyle-list"></div>
+                    </div>
+                </div>
+
+                <!-- Вкладка ИМУЩЕСТВО -->
+                <div id="tab-property" class="tab-content">
+                    <div class="lifestyle-section">
+                        <h3>Имущество</h3>
+                        <div id="property-list" class="lifestyle-list"></div>
+                    </div>
                 </div>
             </fieldset>
 

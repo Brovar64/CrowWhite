@@ -121,8 +121,8 @@ export const PcBuild = {
                     if (!part.available) return;
                     
                     const isOwned = this.currentBuild[cat.key] && this.currentBuild[cat.key].id === part.id;
-                                const btnClass = isOwned ? 'btn-owned' : (gameInstance.money >= gameInstance.getRubCost(part.base_cost) ? 'btn-buy' : 'btn-disabled');
-            const btnText = isOwned ? 'Установлено' : `${gameInstance.getRubCost(part.base_cost)}₽`;
+            const btnClass = isOwned ? 'btn-owned' : (gameInstance.dollars >= part.base_cost ? 'btn-buy' : 'btn-disabled');
+            const btnText = isOwned ? 'Установлено' : `${part.base_cost}$`;
             const onClick = isOwned ? '' : `onclick="game.buyPcPart('${cat.key}', '${part.id}')"`;
 
                     html += `
@@ -143,7 +143,7 @@ export const PcBuild = {
         html += `<div class="part-category"><h5>Софт (Дискета 5.25")</h5><div class="parts-list">`;
         PC_PARTS.software.forEach(soft => {
             const isInstalled = this.currentBuild.software.includes(soft.id);
-            const canAfford = gameInstance.money >= gameInstance.getRubCost(soft.base_cost);
+            const canAfford = gameInstance.dollars >= soft.base_cost;
             const hasSpace = this.getFreeSpace() >= soft.space;
             // Requirements check
             let reqMet = true;
@@ -151,7 +151,7 @@ export const PcBuild = {
             if (soft.type === 'os' && !this.currentBuild.cpu) reqMet = false; // OS needs CPU at least
 
             let btnClass = isInstalled ? 'btn-owned' : (canAfford && hasSpace && reqMet ? 'btn-buy' : 'btn-disabled');
-            let btnText = isInstalled ? 'Установлено' : `${gameInstance.getRubCost(soft.base_cost)}₽`;
+            let btnText = isInstalled ? 'Установлено' : `${soft.base_cost}$`;
 
             if (!hasSpace && !isInstalled) btnText = 'Нет места';
             if (!reqMet && !isInstalled) btnText = 'Требования!';
@@ -424,13 +424,15 @@ export const PcBuild = {
         const soft = PC_PARTS.software.find(s => s.id === softId);
         if (!soft) return;
 
-        const cost = gameInstance.getRubCost(soft.base_cost);
-        if (gameInstance.money >= cost) {
-             gameInstance.money -= cost;
+        const cost = soft.base_cost;
+        if (gameInstance.dollars >= cost) {
+             gameInstance.dollars -= cost;
              this.currentBuild.software.push(softId);
              gameInstance.pcBuild = this.currentBuild;
              ui.log(`Установлено: ${soft.name}`);
              gameInstance.renderAll();
+        } else {
+            ui.log("Недостаточно долларов!");
         }
     },
 
@@ -464,17 +466,17 @@ export const PcBuild = {
             return;
         }
 
-        const cost = gameInstance.getRubCost(part.base_cost);
+        const cost = part.base_cost;
 
-        if (gameInstance.money >= cost) {
-            gameInstance.money -= cost;
+        if (gameInstance.dollars >= cost) {
+            gameInstance.dollars -= cost;
 
             // Sell old part (half price) if exists
             if (this.currentBuild[type] && this.currentBuild[type].base_cost > 0) {
-                // Refund is also inflated
-                const refund = Math.floor(gameInstance.getRubCost(this.currentBuild[type].base_cost) / 2);
-                gameInstance.money += refund;
-                ui.log(`Продано старое (${this.currentBuild[type].name}): +${refund}₽`);
+                // Refund in dollars
+                const refund = Math.floor(this.currentBuild[type].base_cost / 2);
+                gameInstance.dollars += refund;
+                ui.log(`Продано старое (${this.currentBuild[type].name}): +${refund}$`);
             }
 
             this.currentBuild[type] = part;
@@ -483,7 +485,7 @@ export const PcBuild = {
             ui.log(`Куплено и установлено: ${part.name}`);
             gameInstance.renderAll();
         } else {
-            ui.log("Недостаточно денег!");
+            ui.log("Недостаточно долларов!");
         }
     },
 

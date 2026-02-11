@@ -43,7 +43,9 @@ export const ui = {
             'cards': 'Колода',
             'jobs': 'Рынок труда',
             'business': 'Коммерция',
-            'pc': 'Сборка ПК'
+            'pc': 'Сборка ПК',
+            'education': 'Образование',
+            'property': 'Имущество'
         };
         const legendEl = document.getElementById('tab-legend');
         if (legendEl) {

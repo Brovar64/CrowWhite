@@ -152,7 +152,8 @@ export class Jobs {
                      }
 
                      const btnClass = canAfford ? 'btn-asset' : 'btn-asset disabled';
-                     actionHtml = `<button class="${btnClass}" onclick="game.buyAsset('${asset.id}')">${costVal}${currencySign}</button>`;
+                     const onClick = canAfford ? `onclick="game.buyAsset('${asset.id}')"` : '';
+                     actionHtml = `<button class="${btnClass}" ${onClick}>${costVal}${currencySign}</button>`;
                  }
             }
 

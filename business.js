@@ -85,17 +85,32 @@ export class Business {
         const bizData = BUSINESS_DB[typeId];
         if (!bizData) return;
 
-        if (game.money >= bizData.cost) {
-            game.money -= bizData.cost;
-            game.businesses.push({
-                id: Date.now(), // unique id
-                type: typeId,
-                name: bizData.name
-            });
-            ui.log(`Куплен бизнес: ${bizData.name}`);
-            game.renderAll();
+        if (bizData.currency === 'dollars') {
+            if (game.dollars >= bizData.cost) {
+                game.dollars -= bizData.cost;
+                game.businesses.push({
+                    id: Date.now(),
+                    type: typeId,
+                    name: bizData.name
+                });
+                ui.log(`Куплен бизнес: ${bizData.name}`);
+                game.renderAll();
+            } else {
+                 ui.log('Не хватает долларов на бизнес!');
+            }
         } else {
-            ui.log('Не хватает денег на бизнес!');
+            if (game.money >= bizData.cost) {
+                game.money -= bizData.cost;
+                game.businesses.push({
+                    id: Date.now(),
+                    type: typeId,
+                    name: bizData.name
+                });
+                ui.log(`Куплен бизнес: ${bizData.name}`);
+                game.renderAll();
+            } else {
+                ui.log('Не хватает денег на бизнес!');
+            }
         }
     }
 
@@ -111,11 +126,12 @@ export class Business {
         shopDiv.innerHTML = '<h3>Купить бизнес</h3>';
         
         Object.values(BUSINESS_DB).forEach(biz => {
+            const currencySign = biz.currency === 'dollars' ? '$' : '₽';
             const item = document.createElement('div');
               item.className = 'shop-item';
   item.innerHTML = `
       <div class="name">${biz.name}</div>
-      <div class="cost">${biz.cost}₽</div>
+      <div class="cost">${biz.cost}${currencySign}</div>
       <div class="income">Доход: ${biz.income}₽/день</div>
       <div class="risk">Риск: ${biz.risk}</div>
       <button onclick="game.buyBusiness('${biz.id}')">Купить</button>

@@ -7,6 +7,7 @@ import { Bank } from './bank.js';
 import { Jobs } from './jobs.js';
 import { PcBuild } from './pc.js';
 import { Business } from './business.js';
+import { Lifestyle } from './lifestyle.js';
 import { CONFIG } from './config.js';
 
 class Game {
@@ -59,6 +60,10 @@ class Game {
         this.deck = Object.keys(CARDS_DB); // Колода теперь просто все доступные карты
         this.hand = [];
         this.activeBuffs = [];
+
+        // LIFESTYLE
+        this.education = {}; // { 'id': true }
+        this.property = {};  // { 'id': true }
 
         this.init();
     }
@@ -273,6 +278,11 @@ class Game {
         this.renderJobs(); // Render jobs tab
         this.renderBusiness(); // Render Business tab
         this.renderPc(); // Render PC tab
+        this.renderLifestyle(); // Render Lifestyle
+    }
+
+    renderLifestyle() {
+        Lifestyle.render(this);
     }
 
     renderBusiness() {

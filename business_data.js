@@ -3,6 +3,7 @@ export const BUSINESS_DB = {
         id: 'kiosk',
         name: 'Ларек с шаурмой', 
         cost: 3000,
+        currency: 'rub',
         income: 150,
         risk: 1,
         desc: 'Простой доход. Браткам не очень интересен.'
@@ -10,7 +11,8 @@ export const BUSINESS_DB = {
     'video': { 
         id: 'video',
         name: 'Видеосалон', 
-        cost: 8000,
+        cost: 1000,
+        currency: 'dollars',
         income: 400,
         risk: 3,
         desc: 'Фильмы с гнусавым переводом. Привлекает внимание.'
@@ -18,7 +20,8 @@ export const BUSINESS_DB = {
     'exchange': { 
         id: 'exchange',
         name: 'Обменник', 
-        cost: 20000,
+        cost: 3000,
+        currency: 'dollars',
         income: 1200,
         risk: 5,
         desc: 'Валютные операции. Очень опасно без крыши.'
