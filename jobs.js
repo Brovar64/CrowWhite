@@ -1,3 +1,48 @@
+import { ui } from './ui.js';
+
+export const ASSETS_DB = [
+    {
+        id: 'strength',
+        name: 'Качалка',
+        desc: 'Месячный абонемент. Дает Силу.',
+        cost: 50,
+        req_item: 'strength',
+        isInfo: false
+    },
+    {
+        id: 'education',
+        name: 'Курсы Менеджера',
+        desc: 'Диплом о высшем (почти).',
+        cost: 500,
+        req_item: 'education',
+        isInfo: false
+    },
+    {
+        id: 'car',
+        name: 'ВАЗ-2109',
+        desc: 'Вишневая девятка.',
+        cost: 1500,
+        req_item: 'car',
+        isInfo: false
+    },
+    {
+        id: 'jacket',
+        name: 'Малиновый Пиджак',
+        desc: 'Символ власти.',
+        cost: 3000,
+        req_item: 'jacket',
+        isInfo: false
+    },
+    {
+        id: 'computer',
+        name: 'Компьютер',
+        desc: 'Соберите любой ПК во вкладке "Компьютер".',
+        cost: 0,
+        req_item: 'computer',
+        isInfo: true
+    }
+];
+
 export const JOBS_DB = [
     {
         id: 'janitor',
@@ -64,36 +109,94 @@ export class Jobs {
         if (!container) return;
         container.innerHTML = '';
 
-        JOBS_DB.forEach((job, index) => {
+        // 1. Assets Shop
+        const shopDiv = document.createElement('div');
+        shopDiv.className = 'assets-shop';
+        shopDiv.innerHTML = '<h3>Образование и Имущество</h3>';
+        
+        ASSETS_DB.forEach(asset => {
+            // Check ownership
+            let owned = false;
+            if (asset.req_item === 'computer') {
+                 if (game.pcBuild && game.pcBuild.cpu && game.pcBuild.monitor) owned = true;
+            } else {
+                 owned = game.inventory && game.inventory[asset.req_item];
+            }
+
+            const itemEl = document.createElement('div');
+            itemEl.className = 'asset-item';
+            
+            let actionHtml = '';
+            if (asset.isInfo) {
+                 if (owned) {
+                     actionHtml = '<span class="asset-owned">Есть</span>';
+                 } else {
+                     actionHtml = '<button class="btn-asset info" onclick="ui.openTab(\'pc\')">Собрать</button>';
+                 }
+            } else {
+                 if (owned) {
+                     actionHtml = '<span class="asset-owned">Куплено</span>';
+                 } else {
+                     const canAfford = game.money >= asset.cost;
+                     const btnClass = canAfford ? 'btn-asset' : 'btn-asset disabled';
+                     actionHtml = `<button class="${btnClass}" onclick="game.buyAsset('${asset.id}')">${asset.cost}$</button>`;
+                 }
+            }
+
+            itemEl.innerHTML = `
+                <div class="asset-info">
+                    <span class="asset-name">${asset.name}</span>
+                    <span class="asset-desc">${asset.desc}</span>
+                </div>
+                ${actionHtml}
+            `;
+            shopDiv.appendChild(itemEl);
+        });
+        
+        container.appendChild(shopDiv);
+
+        // 2. Jobs List
+        const jobsDiv = document.createElement('div');
+        jobsDiv.className = 'jobs-listing';
+        jobsDiv.innerHTML = '<h3>Вакансии</h3>';
+
+        JOBS_DB.forEach((job) => {
             const el = document.createElement('div');
             el.className = 'job-card';
             
-            // Logic for availability: Only first is available initially?
-            // User said: "available will be only the first one".
-            // Let's assume we unlock them sequentially or just lock them hard for now except the first one.
-            // But we also need to check requirements.
-            
-            // For this task, let's say only index 0 is "Unlocked" to apply, 
-            // OR the user meant "First job in the list is the only one you can get right now".
-            // I'll assume standard progression: You can see all, but only apply to the first one unless logic changes.
-            // However, the prompt implies "list... available only first". 
-            // I will make the first one interactable, others disabled visually with a lock icon.
-            
-            const isUnlocked = index === 0; // Only first one available as per request
             const isCurrent = game.job && game.job.id === job.id;
             
-            // Check reqs
+            // Sync PC status for check
+            if (game.pcBuild && game.pcBuild.cpu && game.pcBuild.monitor) {
+                game.inventory.computer = true;
+            } else {
+                game.inventory.computer = false;
+            }
+
             const reqsMet = this.checkReqs(game, job.req);
             
-            let reqHtml = '';
-            if (Object.keys(job.req).length > 0) {
-                reqHtml = '<div class="job-reqs">Требования: ' + 
-                    Object.entries(job.req).map(([k,v]) => {
-                        const has = game.inventory && game.inventory[k];
-                        return `<span class="${has ? 'ok' : 'red'}">${k}</span>`;
-                    }).join(', ') + '</div>';
+            // Requirements Visualization
+            let reqHtml = '<div class="job-reqs">Требования: ';
+            if (Object.keys(job.req).length === 0) {
+                reqHtml += 'Нет';
             } else {
-                reqHtml = '<div class="job-reqs">Требования: Нет</div>';
+                const mapNames = { 'strength': 'Сила', 'education': 'Диплом', 'car': 'Авто', 'computer': 'ПК', 'jacket': 'Пиджак' };
+                reqHtml += Object.keys(job.req).map(k => {
+                    const has = game.inventory[k];
+                    const label = mapNames[k] || k;
+                    const colorClass = has ? 'req-ok' : 'req-bad';
+                    return `<span class="${colorClass}">${label}</span>`;
+                }).join(', ');
+            }
+            reqHtml += '</div>';
+
+            // Button Logic
+            let btnHtml = '';
+            if (isCurrent) {
+                btnHtml = '<button class="btn-job current" disabled>Вы работаете здесь</button>';
+            } else {
+                const disabled = !reqsMet ? 'disabled' : '';
+                btnHtml = `<button class="btn-job ${disabled}" onclick="game.applyForJob('${job.id}')" ${disabled}>${reqsMet ? 'Устроиться' : 'Закрыто'}</button>`;
             }
 
             el.innerHTML = `
@@ -103,25 +206,14 @@ export class Jobs {
                 </div>
                 <div class="job-desc">${job.desc}</div>
                 ${reqHtml}
-                <div class="job-perk">Бонус: <b>${job.perk.name}</b> (${job.perk.desc})</div>
-                <div class="job-actions">
-                    ${isCurrent 
-                        ? '<button class="btn-job current" disabled>Вы работаете здесь</button>'
-                        : `<button class="btn-job ${!isUnlocked || !reqsMet ? 'disabled' : ''}" 
-                             onclick="game.applyForJob('${job.id}')" 
-                             ${!isUnlocked || !reqsMet ? 'disabled' : ''}>
-                             ${!isUnlocked ? 'Недоступно' : (reqsMet ? 'Устроиться' : 'Нет требований')}
-                           </button>`
-                    }
-                </div>
+                <div class="job-perk">Бонус: <b>${job.perk.name}</b></div>
+                <div class="job-actions">${btnHtml}</div>
             `;
             
-            if (!isUnlocked && !isCurrent) {
-                el.classList.add('locked');
-            }
-            
-            container.appendChild(el);
+            jobsDiv.appendChild(el);
         });
+
+        container.appendChild(jobsDiv);
     }
 
     static checkReqs(game, reqs) {
@@ -132,14 +224,36 @@ export class Jobs {
         return true;
     }
 
+    static buyAsset(game, id) {
+        const asset = ASSETS_DB.find(a => a.id === id);
+        if (!asset) return;
+        
+        if (game.inventory[asset.req_item]) {
+            ui.log("У вас это уже есть!");
+            return;
+        }
+
+        if (game.money >= asset.cost) {
+            game.money -= asset.cost;
+            game.inventory[asset.req_item] = true;
+            ui.log(`Куплено: ${asset.name}`);
+            game.renderAll();
+        } else {
+            ui.log("Недостаточно денег!");
+        }
+    }
+
     static apply(game, jobId) {
         const job = this.getJob(jobId);
         if (!job) return;
 
-        // Verify again
+        // Sync PC inventory status just in case
+        if (game.pcBuild && game.pcBuild.cpu && game.pcBuild.monitor) {
+             game.inventory.computer = true;
+        }
+
         if (!this.checkReqs(game, job.req)) {
-            // ui.log('Не хватает требований!'); 
-            // UI logic handled in game.js usually? Or we can call ui.log if imported.
+            ui.log('Не выполнены требования.'); 
             return false;
         }
 

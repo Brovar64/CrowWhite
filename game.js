@@ -19,7 +19,9 @@ class Game {
         this.inventory = { // Requirements items
              'education': false,
              'car': false,
-             'computer': false
+             'computer': false,
+             'strength': false,
+             'jacket': false
         };
 
         this.day = 1;
@@ -205,6 +207,10 @@ class Game {
 
     renderPc() {
         PcBuild.render(this);
+    }
+
+    buyAsset(id) {
+        Jobs.buyAsset(this, id);
     }
 
     buyPcPart(type, id) {
