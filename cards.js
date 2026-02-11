@@ -65,7 +65,15 @@ applyEffect: (game, card) => {
         game.energy += card.val;
         if(game.energy > 5) game.energy = 5;
         ui.log("Энергия восстановлена!");
-    } else if(card.type === 'market') {
+    }
+
+    if (card.mood) {
+        game.mood += card.mood;
+        if (game.mood > 100) game.mood = 100;
+        ui.log(`Настроение: +${card.mood}%`);
+    }
+
+    if (card.type === 'market') {
         const s = game.stocks.find(x => x.id === card.target);
         if(s) s.price = Math.round(s.price * card.val);
         ui.log(`Слух: ${s.name} теперь стоит ${s.price}$`);

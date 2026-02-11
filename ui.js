@@ -42,6 +42,7 @@ export const ui = {
             'stock': 'Биржа',
             'cards': 'Колода',
             'jobs': 'Рынок труда',
+            'business': 'Коммерция',
             'pc': 'Сборка ПК'
         };
         const legendEl = document.getElementById('tab-legend');

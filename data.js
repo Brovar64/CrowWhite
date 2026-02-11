@@ -9,10 +9,10 @@ export const CARDS_DB = {
     'sprint': { name: 'Рывок', desc: 'Беги, Форест! 3 клетки.', cost: 0, type: 'move', val: 3 },
 
     // --- ЭНЕРГИЯ (Energy) ---
-    'coffee': { name: 'Кофе 3в1', desc: 'Бодрость. +1 Энергия.', cost: 0, type: 'energy', val: 1 },
-    'cola': { name: 'Кола', desc: 'Сахар и кофеин. +2 Энергии.', cost: 1, type: 'energy', val: 2 },
-    'sauna': { name: 'Баня', desc: 'Полный релакс. +3 Энергии.', cost: 2, type: 'energy', val: 3 },
-    'spirit': { name: 'Спирт "Рояль"', desc: 'Жестко, но бодрит. +2 Энергии.', cost: 0, type: 'energy', val: 2 },
+    'coffee': { name: 'Кофе 3в1', desc: 'Бодрость. +1 Эн, +5 Настр.', cost: 0, type: 'energy', val: 1, mood: 5 },
+    'cola': { name: 'Кола', desc: 'Сахар. +2 Эн, +10 Настр.', cost: 1, type: 'energy', val: 2, mood: 10 },
+    'sauna': { name: 'Баня', desc: 'Релакс. +3 Эн, +25 Настр.', cost: 2, type: 'energy', val: 3, mood: 25 },
+    'spirit': { name: 'Спирт "Рояль"', desc: 'Жестко. +2 Эн, +15 Настр.', cost: 0, type: 'energy', val: 2, mood: 15 },
 
     // --- БИРЖА (Market) ---
     'pump_oil': { name: 'Слух: Нефть', desc: 'Нефть растет (x1.5).', cost: 1, type: 'market', target: 'oil', val: 1.5 },

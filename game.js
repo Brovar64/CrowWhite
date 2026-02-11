@@ -5,7 +5,8 @@ import { Calendar } from './calendar.js';
 import { Stock } from './stock.js';
 import { Bank } from './bank.js';
 import { Jobs } from './jobs.js';
-import { PcBuild } from './pc.js'; // ADDED
+import { PcBuild } from './pc.js';
+import { Business } from './business.js';
 
 class Game {
     constructor() {
@@ -13,6 +14,7 @@ class Game {
         this.debt = 0;
         this.energy = 3;
         this.maxEnergy = 3;
+        this.mood = 100; // Настроение 0-100%
 
         this.job = null; // Current job
         this.jobList = Jobs.getJobs(); // Get all jobs to render
@@ -23,6 +25,8 @@ class Game {
              'strength': false,
              'jacket': false
         };
+
+        this.businesses = []; // Owned businesses
 
         this.day = 1;
         this.currentMonth = 1;
@@ -101,6 +105,23 @@ class Game {
     }
 
         movePlayer(steps) {
+        // --- Mood Decay ---
+        // Жизнь в 90-е тяжелая, настроение падает каждый день
+        this.mood -= 5;
+        if (this.mood < 0) this.mood = 0;
+
+        // Penalty Check
+        if (this.mood < 30) {
+            if (this.maxEnergy > 1) ui.log("Депрессия... Сил нет.");
+            this.maxEnergy = 1; // Жесткий штраф
+        } else if (this.mood < 60) {
+            if (this.maxEnergy > 2) ui.log("Настроение паршивое.");
+            this.maxEnergy = 2;
+        } else {
+             // Возвращаем норму (если работа не дает бонусов)
+             this.maxEnergy = (this.job && this.job.id === 'loader') ? 4 : 3;
+        }
+
         // 1. Анимация кубика
         const dice = document.getElementById('dice-visual');
         dice.textContent = ['⚀','⚁','⚂','⚃','⚄','⚅'][steps-1] || steps;
@@ -170,6 +191,7 @@ class Game {
         // 4. События и Рынок
         this.processEvent();
         this.marketFluctuation();
+        Business.processDay(this);
 
         // 5. Рендер всего
         this.renderAll();
@@ -190,7 +212,7 @@ class Game {
     // --- РЕНДЕР ---
     renderAll() {
         document.getElementById('money-val').textContent = this.money + ' $';
-        document.getElementById('energy-val').textContent = `⚡${this.energy}/${this.maxEnergy}`;
+        document.getElementById('energy-val').textContent = `⚡${this.energy}/${this.maxEnergy} | 😊${this.mood}%`;
         document.getElementById('day-num').textContent = this.day;
 
         // Исправлен статический месяц
@@ -202,11 +224,20 @@ class Game {
         this.renderStocks();
         this.renderBank();
         this.renderJobs(); // Render jobs tab
+        this.renderBusiness(); // Render Business tab
         this.renderPc(); // Render PC tab
+    }
+
+    renderBusiness() {
+        Business.render(this);
     }
 
     renderPc() {
         PcBuild.render(this);
+    }
+
+    buyBusiness(id) {
+        Business.buyBusiness(this, id);
     }
 
     buyAsset(id) {

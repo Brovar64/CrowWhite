@@ -267,6 +267,38 @@ body {
     font-weight: bold;
 }
 
+/* --- BUSINESS --- */
+.business-shop {
+    padding: 10px;
+}
+
+.shop-item {
+    border: 1px solid #808080;
+    padding: 10px;
+    background: #fff;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.shop-item .name { font-weight: bold; width: 120px; }
+.shop-item .cost { color: red; width: 60px; }
+.shop-item .income { color: green; width: 120px; }
+.shop-item .risk { color: orange; width: 60px; font-size: 10px; }
+
+.business-owned {
+    padding: 10px;
+    border-top: 2px solid #808080;
+}
+
+.owned-item {
+    background: #e0ffe0;
+    border: 1px solid green;
+    padding: 5px;
+    margin-bottom: 5px;
+}
+
 /* --- PC BUILD --- */
 .pc-build-container {
     display: flex;
