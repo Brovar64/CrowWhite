@@ -121,9 +121,9 @@ export const PcBuild = {
                     if (!part.available) return;
                     
                     const isOwned = this.currentBuild[cat.key] && this.currentBuild[cat.key].id === part.id;
-                    const btnClass = isOwned ? 'btn-owned' : (gameInstance.money >= part.cost ? 'btn-buy' : 'btn-disabled');
-                    const btnText = isOwned ? 'Установлено' : `${part.cost}$`;
-                    const onClick = isOwned ? '' : `onclick="game.buyPcPart('${cat.key}', '${part.id}')"`;
+                                const btnClass = isOwned ? 'btn-owned' : (gameInstance.money >= part.cost ? 'btn-buy' : 'btn-disabled');
+            const btnText = isOwned ? 'Установлено' : `${part.cost}₽`;
+            const onClick = isOwned ? '' : `onclick="game.buyPcPart('${cat.key}', '${part.id}')"`;
 
                     html += `
                         <div class="part-item">
@@ -151,7 +151,7 @@ export const PcBuild = {
             if (soft.type === 'os' && !this.currentBuild.cpu) reqMet = false; // OS needs CPU at least
 
             let btnClass = isInstalled ? 'btn-owned' : (canAfford && hasSpace && reqMet ? 'btn-buy' : 'btn-disabled');
-            let btnText = isInstalled ? 'Установлено' : `${soft.cost}$`;
+            let btnText = isInstalled ? 'Установлено' : `${soft.cost}₽`;
 
             if (!hasSpace && !isInstalled) btnText = 'Нет места';
             if (!reqMet && !isInstalled) btnText = 'Требования!';
@@ -199,7 +199,7 @@ export const PcBuild = {
                     <div class="task-card">
                         <div class="task-header">
                             <span class="task-name">${task.name}</span>
-                            <span class="task-reward">+${task.reward}$</span>
+                            <span class="task-reward">+${task.reward}₽</span>
                         </div>
                         <div class="task-desc">${task.desc}</div>
                         <div class="task-cost">⚡ -${task.energy}</div>
@@ -283,7 +283,7 @@ export const PcBuild = {
             let html = '<div class="bbs-screen term">';
             html += '<div class="term-header">ATDT... CONNECT 1200 BAUD... OK</div>';
             html += '<div class="term-list">';
-            html += '<div>Доступные сети (Цена входа: 5$):</div>';
+            html += '<div>Доступные сети (Цена входа: 50₽):</div>';
 
             BBS_LIST.forEach(bbs => {
                // Check requirements (e.g. modem speed level)
@@ -343,13 +343,13 @@ export const PcBuild = {
     },
 
     connectBbs(gameInstance, bbsId) {
-        if (gameInstance.money >= 5) {
-            gameInstance.money -= 5;
+        if (gameInstance.money >= 50) {
+            gameInstance.money -= 50;
             this.currentBbs = BBS_LIST.find(b => b.id === bbsId);
-            ui.log(`Подключение к ${this.currentBbs.name}... (-5$)`);
+            ui.log(`Подключение к ${this.currentBbs.name}... (-50₽)`);
             gameInstance.renderAll(); // Will trigger render -> updateBbsView
         } else {
-            ui.log("Нет денег на телефонный звонок (5$).");
+            ui.log("Нет денег на телефонный звонок (50₽).");
         }
     },
 
@@ -372,7 +372,7 @@ export const PcBuild = {
                 const stock = gameInstance.stocks.find(s => s.id === item.effect.target);
                 if (stock) {
                     stock.price = Math.floor(stock.price * item.effect.val);
-                    ui.log(`Инсайд сработал! ${stock.name} теперь стоит ${stock.price}$`);
+                    ui.log(`Инсайд сработал! ${stock.name} теперь стоит ${stock.price}₽`);
                 }
             } else if (item.type === 'news') {
                  ui.log(`Прочитано: ${item.text}`);
@@ -437,7 +437,7 @@ export const PcBuild = {
         if (gameInstance.energy >= task.energy) {
             gameInstance.energy -= task.energy;
             gameInstance.money += task.reward;
-            ui.log(`Выполнено: ${task.name} (+${task.reward}$)`);
+            ui.log(`Выполнено: ${task.name} (+${task.reward}₽)`);
             gameInstance.renderAll();
         } else {
             ui.log("Не хватает энергии!");
@@ -466,7 +466,7 @@ export const PcBuild = {
             if (this.currentBuild[type] && this.currentBuild[type].cost > 0) {
                 const refund = Math.floor(this.currentBuild[type].cost / 2);
                 gameInstance.money += refund;
-                ui.log(`Продано старое (${this.currentBuild[type].name}): +${refund}$`);
+                ui.log(`Продано старое (${this.currentBuild[type].name}): +${refund}₽`);
             }
 
             this.currentBuild[type] = part;
