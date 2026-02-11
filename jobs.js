@@ -49,7 +49,7 @@ export const JOBS_DB = [
     {
         id: 'janitor',
         name: 'Дворник',
-        salary: 1500,
+        base_salary: 15, // Base in dollars/points
         prestige: 1,
         desc: 'Метла, снег и свежий воздух. Никаких требований.',
         req: {},
@@ -58,7 +58,7 @@ export const JOBS_DB = [
     {
         id: 'loader',
         name: 'Грузчик',
-        salary: 3000,
+        base_salary: 30,
         prestige: 5,
         desc: 'Тяжело, но платят сразу. Спина будет болеть.',
         req: { strength: true }, 
@@ -67,7 +67,7 @@ export const JOBS_DB = [
     {
         id: 'driver',
         name: 'Бомбила',
-        salary: 6000,
+        base_salary: 60,
         prestige: 20,
         desc: 'Развоз пьяных клиентов по ночам.',
         req: { car: true },
@@ -76,7 +76,7 @@ export const JOBS_DB = [
     {
         id: 'manager',
         name: 'Менеджер',
-        salary: 12000,
+        base_salary: 120,
         prestige: 50,
         desc: 'Офис, кондиционер, пасьянс "Косынка".',
         req: { education: true, computer: true },
@@ -85,7 +85,7 @@ export const JOBS_DB = [
     {
         id: 'director',
         name: 'Директор "Рога и Копыта"',
-        salary: 50000,
+        base_salary: 500,
         prestige: 100,
         desc: 'Малиновый пиджак и уважение.',
         req: { education: true, car: true, jacket: true },
@@ -212,10 +212,12 @@ export class Jobs {
                 btnHtml = `<button class="btn-job ${disabled}" onclick="game.applyForJob('${job.id}')" ${disabled}>${reqsMet ? 'Устроиться' : 'Закрыто'}</button>`;
             }
 
+            const currentSalary = game.getSalary(job.base_salary);
+
             el.innerHTML = `
                 <div class="job-header">
                     <span class="job-title">${job.name}</span>
-                    <span class="job-salary">${job.salary}₽/мес</span>
+                    <span class="job-salary">~${currentSalary}₽/мес</span>
                 </div>
                 <div class="job-desc">${job.desc}</div>
                 ${reqHtml}

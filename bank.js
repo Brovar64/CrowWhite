@@ -92,6 +92,10 @@ export const Bank = {
         
         // Обновляем инфо в табе банка
         const infoEl = document.getElementById('bank-info-txt');
+        // Bank limit is also inflated
+        const limit = game.getSalary(500); // Dynamic limit based on salary index
+        Bank.MAX_LOAN = limit;
+
         if (infoEl) {
             const free = Bank.MAX_LOAN - game.debt;
             infoEl.textContent = `Доступно: ${free}₽ / Лимит: ${Bank.MAX_LOAN}₽`;

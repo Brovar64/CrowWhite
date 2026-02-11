@@ -14,6 +14,14 @@ class Game {
         this.dollars = 0;  // U.E.
         this.exchangeRate = 100; // 1$ = 100 Rubles
         this.debt = 0;
+
+        // Settings for economy
+        this.economy = {
+            salaryLag: 0.6, // Зарплата индексируется только на 60% от роста курса
+            localInflation: 0.8 // Местные товары (еда/бизнес) растут на 80% от курса
+        };
+
+        this.energy = 3;
         this.energy = 3;
         this.maxEnergy = 3;
         this.mood = 100; // Настроение 0-100%
@@ -62,6 +70,22 @@ class Game {
         this.renderAll();
 
         document.getElementById('btn-roll').addEventListener('click', () => this.makeTurn());
+    }
+
+    // --- ECONOMY HELPERS ---
+    getRubCost(baseCost) {
+        // Цена импортных товаров (1 к 1 с курсом)
+        return Math.floor(baseCost * this.exchangeRate);
+    }
+
+    getLocalCost(baseCost) {
+        // Цена местных товаров (растет медленнее)
+        return Math.floor(baseCost * this.exchangeRate * this.economy.localInflation);
+    }
+
+    getSalary(baseSalary) {
+        // Зарплата (сильно отстает от инфляции)
+        return Math.floor(baseSalary * this.exchangeRate * this.economy.salaryLag);
     }
 
     // --- ЛОГИКА КАРТ ---
@@ -145,17 +169,21 @@ class Game {
             this.money -= 100;
 
             // Salary
+            // Calculate Salary
+            const salary = this.job ? this.getSalary(this.job.base_salary) : 0;
             if (this.job) {
-                this.money += this.job.salary;
-            ui.log(`Зарплата (${this.job.name}): +${this.job.salary}₽`);
+                this.money += salary;
+                ui.log(`Зарплата (${this.job.name}): +${salary}₽`);
             }
 
             this.energy = this.maxEnergy; // Полное восстановление
             this.dayEvents = Calendar.generateMonthEvents();
 
             ui.log(`=== МЕСЯЦ ${this.currentMonth} ===`);
-            ui.log("Налоги (1000₽) оплачены.");
-            this.money -= 1000;
+            // Tax: Base 10$, localized
+            const tax = this.getRubCost(10);
+            ui.log(`Налоги (${tax}₽) оплачены.`);
+            this.money -= tax;
 
             Bank.applyInterest(this); // Начисляем проценты
 
@@ -180,8 +208,9 @@ class Game {
         if (this.job) {
              if (this.job.id === 'janitor') {
                  if (Math.random() < 0.3) { // 30% chance
-                     this.money += 10;
-                     ui.log('Дворник: Нашел 10$ в снегу!');
+                     const find = this.getLocalCost(0.1); // ~10 rub at start
+                     this.money += find;
+                     ui.log(`Дворник: Нашел ${find}₽ в снегу!`);
                  }
              }
         }
