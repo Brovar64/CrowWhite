@@ -44,9 +44,14 @@ export const useGameStore = defineStore('game', {
       cpu: null,
       gpu: null,
       hdd: null,
-      monitor: null
+      monitor: null,
+      sound: null,
+      disk_drive: null,
+      modem: null,
+      software: []
     },
-    
+    currentBbs: null,
+
     // Cards
     hand: [],
     activeBuffs: [],
@@ -298,6 +303,169 @@ export const useGameStore = defineStore('game', {
                 this.activeBuffs.push('shield');
                 this.addLog("Щит активирован!");
             }
+        }
+    },
+
+    // --- PC ACTIONS ---
+
+    getPcFreeSpace() {
+        if (!this.pcBuild.hdd) return 0;
+        let used = 0;
+        this.pcBuild.software.forEach(id => {
+            const s = PC_PARTS.software.find(x => x.id === id);
+            if (s) used += s.space;
+        });
+        return this.pcBuild.hdd.capacity - used;
+    },
+
+    getPcPower() {
+        let score = 0;
+        const b = this.pcBuild;
+        if (b.cpu) score += (b.cpu.performance * 10);
+        if (b.gpu) score += (b.gpu.performance * 10);
+        if (b.hdd) score += Math.floor(b.hdd.capacity / 2);
+        if (b.monitor) score += (b.monitor.quality * 5);
+        if (b.sound) score += (b.sound.quality * 3);
+        if (b.disk_drive) score += (b.disk_drive.speed * 3);
+        if (b.modem) score += (b.modem.speed * 5);
+        return score;
+    },
+
+    buyPcPart(category, partId) {
+        const partsList = PC_PARTS[category];
+        if (!partsList) return;
+        const part = partsList.find(p => p.id === partId);
+        if (!part) return;
+
+        // Check if already owned
+        if (this.pcBuild[category] && this.pcBuild[category].id === partId) {
+            this.addLog("Эта деталь уже установлена.");
+            return;
+        }
+
+        const cost = part.base_cost;
+        if (this.dollars >= cost) {
+            this.dollars -= cost;
+
+            // Sell old
+            if (this.pcBuild[category] && this.pcBuild[category].base_cost > 0) {
+                const refund = Math.floor(this.pcBuild[category].base_cost / 2);
+                this.dollars += refund;
+                this.addLog(`Продано старое: +${refund}$`);
+            }
+
+            this.pcBuild[category] = part;
+            this.addLog(`Куплено: ${part.name}`);
+        } else {
+            this.addLog("Не хватает долларов!");
+        }
+    },
+
+    buySoftware(softId) {
+        const soft = PC_PARTS.software.find(s => s.id === softId);
+        if (!soft) return;
+
+        if (this.pcBuild.software.includes(softId)) return;
+
+        // Checks
+        if (this.getPcFreeSpace() < soft.space) {
+            this.addLog("Нет места на диске!");
+            return;
+        }
+
+        if (this.dollars >= soft.base_cost) {
+            this.dollars -= soft.base_cost;
+            this.pcBuild.software.push(softId);
+            this.addLog(`Установлен софт: ${soft.name}`);
+        } else {
+            this.addLog("Не хватает долларов!");
+        }
+    },
+
+    doPcTask(taskId) {
+        const task = PC_TASKS.find(t => t.id === taskId);
+        if (!task) return;
+
+        if (this.energy >= task.energy) {
+            this.energy -= task.energy;
+            const reward = this.getSalary(task.base_reward);
+            this.money += reward;
+            this.addLog(`Выполнено: ${task.name} (+${reward}₽)`);
+        } else {
+            this.addLog("Нет энергии!");
+        }
+    },
+
+    connectBbs(bbsId) {
+        const cost = this.getRubCost(5);
+        if (this.money >= cost) {
+            this.money -= cost;
+            this.currentBbs = BBS_LIST.find(b => b.id === bbsId);
+            this.addLog(`Подключено к ${this.currentBbs.name} (-${cost}₽)`);
+        } else {
+            this.addLog("Нет денег на звонок.");
+        }
+    },
+
+    disconnectBbs() {
+        this.currentBbs = null;
+    },
+
+    bbsAction(index) {
+        if (!this.currentBbs) return;
+        const item = this.currentBbs.content[index];
+        if (!item) return;
+
+        if (this.energy >= item.energy) {
+            this.energy -= item.energy;
+
+            if (item.type === 'rumor') {
+                if (item.effect && item.effect.type === 'market') {
+                    const stock = this.stocks.find(s => s.id === item.effect.target);
+                    if (stock) {
+                        stock.price = Math.floor(stock.price * item.effect.val);
+                        this.addLog(`ИНСАЙД: ${stock.name} теперь ${stock.price}₽`);
+                    }
+                } else {
+                    this.addLog("Слух услышан.");
+                }
+            } else if (item.type === 'news') {
+                this.addLog(`Новости: ${item.text}`);
+            } else if (item.type === 'file') {
+                 if (this.getPcFreeSpace() >= item.size) {
+                     // Virus check
+                     const roll = Math.random();
+                     const hasAntivirus = this.pcBuild.software.includes('app_antivirus');
+                     const risk = hasAntivirus ? item.risk / 2 : item.risk;
+
+                     if (roll < risk) {
+                         this.addLog("ВИРУС! Диск отформатирован!");
+                         this.pcBuild.software = [];
+                         this.disconnectBbs();
+                     } else {
+                         if (!this.pcBuild.software.includes(item.id)) {
+                             this.pcBuild.software.push(item.id);
+                             this.addLog(`Скачано: ${item.name}`);
+                         } else {
+                             this.addLog("Файл уже есть.");
+                         }
+                     }
+                 } else {
+                     this.addLog("Нет места на диске!");
+                 }
+            } else if (item.type === 'job') {
+                 // Hack job?
+                 // For now just money reward if cpu req met
+                 if (this.pcBuild.cpu && this.pcBuild.cpu.performance >= (item.req_cpu || 0)) {
+                      const reward = this.getSalary(item.base_reward);
+                      this.money += reward;
+                      this.addLog(`Хакерский заказ выполнен: +${reward}₽`);
+                 } else {
+                      this.addLog("Слабый CPU для этого хака.");
+                 }
+            }
+        } else {
+            this.addLog("Нет энергии!");
         }
     }
   }

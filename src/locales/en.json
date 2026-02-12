@@ -1,0 +1,184 @@
+{
+    "business": {
+        "kiosk": {
+            "name": "Kebab Stall",
+            "desc": "Profitable spot, but attracts racketeers.",
+            "buy": "Buy"
+        },
+        "video": {
+            "name": "Video Salon",
+            "desc": "Pirated movies with nasal voiceover. Attracts attention."
+        },
+        "exchange": {
+            "name": "Exchange Office",
+            "desc": "Currency trading. Very dangerous without \"protection\"."
+        }
+    },
+    "racket": {
+        "pay": { "name": "Pay Tribute", "desc": "Lose weekly income." },
+        "security": { "name": "Security", "desc": "Hire guards (-500$). Chance 80%." },
+        "police": { "name": "Police", "desc": "Rat out the gangsters. Need connections (Police Friend)." },
+        "fight": { "name": "Fight Back", "desc": "Try to fight. Need \"Strength\"." }
+    },
+    "assets": {
+        "strength": { "name": "Gym Membership", "desc": "Monthly subscription. Gives Strength." },
+        "education": { "name": "Manager Courses", "desc": "Higher education diploma (almost)." },
+        "car": { "name": "Lada Samara", "desc": "Cherry-colored nine." },
+        "jacket": { "name": "Crimson Jacket", "desc": "Symbol of the new rich." },
+        "computer": { "name": "Computer", "desc": "Assemble any PC in the \"Computer\" tab." }
+    },
+    "jobs": {
+        "janitor": {
+            "name": "Janitor",
+            "desc": "Broom, snow, and fresh air. No requirements.",
+            "perk": { "name": "Findings", "desc": "Chance to find small change (1$) every day." }
+        },
+        "loader": {
+            "name": "Loader",
+            "desc": "Heavy work, but paid instantly. Your back will hurt.",
+            "perk": { "name": "Fitness", "desc": "+1 to Max Energy." }
+        },
+        "driver": {
+            "name": "Taxi Driver",
+            "desc": "Driving drunk clients at night.",
+            "perk": { "name": "Mobility", "desc": "Taxi is free (Taxi card costs nothing)." }
+        },
+        "manager": {
+            "name": "Manager",
+            "desc": "Office, AC, Solitaire games.",
+            "perk": { "name": "Connections", "desc": "Bank deposit interest is higher (+5%)." }
+        },
+        "director": {
+            "name": "Director of \"Horns & Hooves\"",
+            "desc": "Crimson jacket and respect.",
+            "perk": { "name": "Immunity", "desc": "Immunity to bandit raids." }
+        }
+    },
+    "pc_parts": {
+        "cpu": {
+            "cpu_8088": "Intel 8088 (4.77 MHz)",
+            "cpu_286": "Intel 286 (12 MHz)",
+            "cpu_386": "Intel 386DX (33 MHz)"
+        },
+        "hdd": {
+            "hdd_10mb": "HDD 10 MB",
+            "hdd_20mb": "HDD 20 MB",
+            "hdd_40mb": "HDD 40 MB"
+        },
+        "monitor": {
+            "mon_cga": "CGA (4 colors)",
+            "mon_ega": "EGA (16 colors)",
+            "mon_vga": "VGA (256 colors)"
+        },
+        "gpu": {
+            "gpu_none": "Integrated Graphics",
+            "gpu_ega": "EGA Card",
+            "gpu_vga": "VGA Card"
+        },
+        "sound": {
+            "snd_none": "PC Speaker",
+            "snd_adlib": "AdLib Music Card",
+            "snd_sb": "Sound Blaster"
+        },
+        "disk_drive": {
+            "drive_none": "No Drive",
+            "drive_525": "FDD 5.25\" (360KB)",
+            "drive_35": "FDD 3.5\" (1.44MB)"
+        },
+        "modem": {
+            "modem_none": "No Modem",
+            "modem_1200": "Modem 1200 baud",
+            "modem_2400": "Modem 2400 baud"
+        },
+        "software": {
+            "os_dos": "MS-DOS 3.3",
+            "app_edit": "Text Editor",
+            "app_basic": "BASIC",
+            "app_paint": "Paintbrush",
+            "game_tetris": "Tetris",
+            "app_modem": "Term (BBS)",
+            "app_antivirus": "Aidstest 1.0"
+        }
+    },
+    "pc_tasks": {
+        "task_typing": { "name": "Typing", "desc": "Boring, but pays." },
+        "task_calc": { "name": "BASIC Calculations", "desc": "Needs 286 CPU." },
+        "task_design": { "name": "Logo Design", "desc": "Needs EGA card." },
+        "task_hack_simple": { "name": "Password Crack (BBS)", "desc": "Needs modem." }
+    },
+    "bbs": {
+        "bbs_city": {
+            "name": "City News BBS",
+            "desc": "News, weather, rumors.",
+            "content": {
+                "news": { "title": "Weather Forecast", "text": "Sunny tomorrow. Good day for a walk." },
+                "rumor": { "title": "Market Rumors", "text": "They say Oil is going up!" }
+            }
+        },
+        "bbs_warez": {
+            "name": "Dark Alley (Warez)",
+            "desc": "Pirated software. Beware of viruses!"
+        },
+        "bbs_chat": {
+            "name": "Hacker Chat",
+            "desc": "Elite chat. Needs fast modem.",
+            "content": {
+                "job": { "title": "Job: Database Hack" }
+            }
+        }
+    },
+    "events": {
+        "raid_tax": "Tax raid! Had to \"solve the issue\" with a bribe.",
+        "raid_bandits": "Thugs in crimson jackets demand protection money.",
+        "pc_virus": "Caught \"Win95.CIH\" virus. System crashed, work stopped.",
+        "modem_fail": "Mom picked up the phone while downloading. Connection lost.",
+        "mouse_ball": "Someone stole the mouse ball. Can't work.",
+        "fido_troll": "Trolled on FidoNet. Morale dropped.",
+        "gopniks": "Gopniks near the kiosk took your change and pager.",
+        "freelance_1c": "Configured accounting software. Easy money.",
+        "doom_win": "Crushed everyone in Doom via LAN. Adrenaline rush!",
+        "install_win": "Reinstalled Windows for a neighbor. Paid in beer and cash.",
+        "found_stash": "Found a stash in an old PC case.",
+        "sold_floppy": "Successfully sold a box of Verbatim floppies.",
+        "sysadmin_beer": "Sysadmin Day! Colleagues bought drinks.",
+        "flavor_tv": "Wheel of Fortune is on TV. Yakubovich spins the drum.",
+        "flavor_food": "Ate cheap dumplings. Surviving.",
+        "flavor_soft": "Tried to understand Red Hat Linux. Understood nothing.",
+        "flavor_music": "Car-Man playing on cassette. London, goodbye!",
+        "flavor_tech": "Wiped monitor with alcohol. Smells like work."
+    },
+    "property": {
+        "tracksuit": { "name": "Abibas Tracksuit", "desc": "Three stripes — key to success. Comfy.", "text": "Respected by local lads." },
+        "leather_jacket": { "name": "Leather Jacket (used)", "desc": "From older brother's shoulder. A bit too big.", "text": "Warm, and knife won't pierce easily." },
+        "pager": { "name": "Motorola Pager", "desc": "You are connected. Beeps importantly.", "text": "Someone asked to call back." },
+        "player_cassette": { "name": "Walkman Player", "desc": "Music connects us. Chinese copy.", "text": "Eats batteries like crazy." },
+        "garage_metal": { "name": "Metal Garage", "desc": "Man's temple. Junk and pickles.", "text": "Smells like gasoline and freedom." },
+        "vaz_2106": { "name": "Lada 2106", "desc": "The Swallow. Starts sometimes.", "text": "You are a motorist now. Prepare money." },
+        "gold_chain": { "name": "Gold Chain", "desc": "Gold (plated). Finger thick.", "text": "Shines in sun, blinds enemies." },
+        "kiosk_burnt": { "name": "Kiosk (Burnt)", "desc": "Needs repair. Profitable spot.", "text": "Need investment to make it work." },
+        "vhs_player": { "name": "Panasonic VCR", "desc": "Watching Rambo and Emmanuelle.", "text": "Whole neighborhood visits you." },
+        "jeep_cherokee": { "name": "Jeep Grand Cherokee", "desc": "Wide. Drinks gas by buckets.", "text": "Even trams give way." },
+        "crimson_jacket": { "name": "Crimson Jacket", "desc": "Peak style. Visible from space.", "text": "You are the boss of life." },
+        "mobile_brick": { "name": "Brick Mobile", "desc": "Nokia Mobira. Can kill if thrown.", "text": "Hello, it's me!" },
+        "euro_renov_flat": { "name": "Euro-renovated Flat", "desc": "Jacuzzi, arches, carpets.", "text": "Can't forbid living beautifully." },
+        "guard_dog": { "name": "Rottweiler Tyson", "desc": "Eats more than you. Loves children (for breakfast).", "text": "Woof-woof. Means \"stay away\"." },
+        "sauna_private": { "name": "Private Sauna", "desc": "Log cabin, girls, birch brooms. Business meetings.", "text": "Issues get solved here." }
+    },
+    "education": {
+        "street_life": { "name": "Street Smarts", "desc": "Free survival course. Teaches running and hiding.", "text": "Now you know where not to pee." },
+        "gym_basement": { "name": "Titan Gym", "desc": "Pumping iron to chanson. +Strength.", "text": "Biceps grow, intellect drops." },
+        "boxing": { "name": "Boxing Section", "desc": "Coach Mikhalych teaches how to punch.", "text": "Now you can argue with fists." },
+        "drive_school": { "name": "Driving School", "desc": "License category B. Needed for driver job.", "text": "Instructor yelled, but you got the license." },
+        "eng_cassette": { "name": "English on Cassettes", "desc": "London is the capital.", "text": "Do you speak English? A little bit." },
+        "ptu_mech": { "name": "Vocational School (Mechanic)", "desc": "Learning to fix Lada with sledgehammer.", "text": "Diploma is blue, face is red." },
+        "courses_bookkeeping": { "name": "Bookkeeping Courses", "desc": "Abacus and double entry.", "text": "Debit meets credit." },
+        "dale_carnegie": { "name": "Carnegie Books", "desc": "How to stop worrying and start living.", "text": "You smile at people, they think you're a fool." },
+        "karate": { "name": "Video Salon: Karate", "desc": "Learning moves from Bruce Lee movies.", "text": "Kiya! Don't pull a muscle." },
+        "tech_school": { "name": "Technical College", "desc": "Soldering circuits, stealing cable.", "text": "Now you know how to call long-distance for free." },
+        "fake_diploma": { "name": "Underpass Diploma", "desc": "Oxford, Sorbonne - any stamp.", "text": "Looks real, smells like print and fraud." },
+        "management_courses": { "name": "Management School", "desc": "Teaches wearing suits and making important face.", "text": "You are now an \"Effective Manager\"." },
+        "law_corres": { "name": "Law (Correspondence)", "desc": "For those who want to solve issues legally.", "text": "Law is what you make of it." },
+        "harvard_fax": { "name": "Harvard via Fax", "desc": "Distance learning for elite.", "text": "You are almost American." },
+        "life_academy": { "name": "Academy of Life", "desc": "Full Zen knowledge through the 90s.", "text": "You understood life and no longer rush." }
+    }
+}

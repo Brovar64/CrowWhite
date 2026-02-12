@@ -1,0 +1,210 @@
+{
+    "common": {
+        "apply": "Zatrudnij się",
+        "employed": "Pracujesz tutaj",
+        "employed_msg": "Zatrudniono jako: {job}"
+    },
+    "menu": {
+        "file": "Plik",
+        "options": "Opcje",
+        "help": "Pomoc"
+    },
+    "main": {
+        "day": "Dzień",
+        "month": "Miesiąc",
+        "event": "Bieżące wydarzenie:",
+        "wait": "Oczekiwanie na turę...",
+        "tabs": {
+            "bank": "Bank",
+            "stock": "Giełda",
+            "cards": "Talia",
+            "jobs": "Praca",
+            "business": "Biznes",
+            "pc": "Komputer",
+            "education": "Edukacja",
+            "property": "Majątek"
+        }
+    },
+    "business": {
+        "kiosk": {
+            "name": "Budka z Kebabem",
+            "desc": "Dochodowe miejsce, ale ryzykowne.",
+            "buy": "Kup"
+        },
+        "video": {
+            "name": "Wypożyczalnia Wideo",
+            "desc": "Filmy z pirackim lektorem. Przyciąga uwagę."
+        },
+        "exchange": {
+            "name": "Kantor",
+            "desc": "Wymiana walut. Bardzo niebezpieczne bez ochrony."
+        }
+    },
+    "racket": {
+        "pay": { "name": "Zapłać Haracz", "desc": "Strata tygodniowego dochodu." },
+        "security": { "name": "Ochrona", "desc": "Wynajmij ochroniarzy (-500$). Szansa 80%." },
+        "police": { "name": "Policja", "desc": "Wsyp gangsterów. Potrzebne znajomości (Znajomy Glina)." },
+        "fight": { "name": "Ustawka", "desc": "Spróbuj się bić. Wymagana \"Siła\"." }
+    },
+    "assets": {
+        "strength": { "name": "Siłownia", "desc": "Miesięczny karnet. Daje Siłę." },
+        "education": { "name": "Kursy Menedżerskie", "desc": "Dyplom wyższy (prawie)." },
+        "car": { "name": "Fiat 126p", "desc": "Maluch, ale własny." },
+        "jacket": { "name": "Szpanerski Garnitur", "desc": "Symbol nowobogackiego." },
+        "computer": { "name": "Komputer", "desc": "Złóż dowolny PC w zakładce \"Komputer\"." }
+    },
+    "jobs": {
+        "janitor": {
+            "name": "Dozorca",
+            "desc": "Miotła, śnieg i świeże powietrze. Brak wymagań.",
+            "perk": { "name": "Znaleziska", "desc": "Szansa na znalezienie drobnych (1$) codziennie." }
+        },
+        "loader": {
+            "name": "Tragarz",
+            "desc": "Ciężko, ale płacą od razu. Plecy będą boleć.",
+            "perk": { "name": "Kondycja", "desc": "+1 do Maks. Energii." }
+        },
+        "driver": {
+            "name": "Taryfiarz",
+            "desc": "Wożenie pijanych klientów nocą.",
+            "perk": { "name": "Mobilność", "desc": "Taksówka za darmo (karta Taxi nic nie kosztuje)." }
+        },
+        "manager": {
+            "name": "Menedżer",
+            "desc": "Biuro, klima, Pasjans.",
+            "perk": { "name": "Znajomości", "desc": "Oprocentowanie lokat wyższe (+5%)." }
+        },
+        "director": {
+            "name": "Dyrektor \"Art-B\"",
+            "desc": "Drogi garnitur i szacunek.",
+            "perk": { "name": "Nietykalność", "desc": "Immunitet na najazdy bandytów." }
+        }
+    },
+    "pc_parts": {
+        "cpu": {
+            "cpu_8088": "Intel 8088 (4.77 MHz)",
+            "cpu_286": "Intel 286 (12 MHz)",
+            "cpu_386": "Intel 386DX (33 MHz)"
+        },
+        "hdd": {
+            "hdd_10mb": "HDD 10 MB",
+            "hdd_20mb": "HDD 20 MB",
+            "hdd_40mb": "HDD 40 MB"
+        },
+        "monitor": {
+            "mon_cga": "CGA (4 kolory)",
+            "mon_ega": "EGA (16 kolorów)",
+            "mon_vga": "VGA (256 kolorów)"
+        },
+        "gpu": {
+            "gpu_none": "Zintegrowana Grafika",
+            "gpu_ega": "Karta EGA",
+            "gpu_vga": "Karta VGA"
+        },
+        "sound": {
+            "snd_none": "PC Speaker",
+            "snd_adlib": "Karta AdLib",
+            "snd_sb": "Sound Blaster"
+        },
+        "disk_drive": {
+            "drive_none": "Brak Napędu",
+            "drive_525": "FDD 5.25\" (360KB)",
+            "drive_35": "FDD 3.5\" (1.44MB)"
+        },
+        "modem": {
+            "modem_none": "Brak Modemu",
+            "modem_1200": "Modem 1200 baud",
+            "modem_2400": "Modem 2400 baud"
+        },
+        "software": {
+            "os_dos": "MS-DOS 3.3",
+            "app_edit": "Edytor Tekstu",
+            "app_basic": "BASIC",
+            "app_paint": "Paintbrush",
+            "game_tetris": "Tetris",
+            "app_modem": "Term (BBS)",
+            "app_antivirus": "Aidstest 1.0"
+        }
+    },
+    "pc_tasks": {
+        "task_typing": { "name": "Przepisywanie", "desc": "Nudne, ale płacą." },
+        "task_calc": { "name": "Obliczenia w BASIC", "desc": "Wymaga procesora 286." },
+        "task_design": { "name": "Projektowanie Logo", "desc": "Wymaga karty EGA." },
+        "task_hack_simple": { "name": "Łamanie Hasła (BBS)", "desc": "Wymaga modemu." }
+    },
+    "bbs": {
+        "bbs_city": {
+            "name": "City News BBS",
+            "desc": "Wiadomości, pogoda, plotki.",
+            "content": {
+                "news": { "title": "Prognoza Pogody", "text": "Jutro słonecznie. Dobry dzień na spacer." },
+                "rumor": { "title": "Plotki Giełdowe", "text": "Mówią, że Ropa pójdzie w górę!" }
+            }
+        },
+        "bbs_warez": {
+            "name": "Ciemna Uliczka (Warez)",
+            "desc": "Piracki soft. Uwaga na wirusy!"
+        },
+        "bbs_chat": {
+            "name": "Czat Hakerów",
+            "desc": "Elitarny czat. Wymaga szybkiego modemu.",
+            "content": {
+                "job": { "title": "Zlecenie: Włam do bazy" }
+            }
+        }
+    },
+    "events": {
+        "raid_tax": "Kontrola skarbowa! Trzeba było \"dać w łapę\".",
+        "raid_bandits": "Dresiarze żądają dolę za ochronę.",
+        "pc_virus": "Złapałeś wirusa \"Czarnobyl\". System padł, praca stoi.",
+        "modem_fail": "Mama podniosła słuchawkę podczas pobierania. Połączenie zerwane.",
+        "mouse_ball": "Ktoś ukradł kulkę z myszki. Nie da się pracować.",
+        "fido_troll": "Zatrollowali cię na Fido. Morale spadło.",
+        "gopniks": "Dresy pod budką zabrali drobne i pager.",
+        "freelance_1c": "Skonfigurowałeś księgowemu program. Łatwa kasa.",
+        "doom_win": "Rozwaliłeś wszystkich w Doom po sieci. Przypływ adrenaliny!",
+        "install_win": "Przeinstalowałeś Windows sąsiadowi. Płatne w piwie i gotówce.",
+        "found_stash": "Znalazłeś zaskórniaki w starej obudowie PC.",
+        "sold_floppy": "Sprzedałeś pudełko dyskietek Verbatim.",
+        "sysadmin_beer": "Dzień Sysadmina! Koledzy postawili kolejkę.",
+        "flavor_tv": "W telewizji leci \"Koło Fortuny\".",
+        "flavor_food": "Zjadłeś tanie pierogi. Da się przeżyć.",
+        "flavor_soft": "Próbowałeś zrozumieć Linuxa. Nic nie zrozumiałeś.",
+        "flavor_music": "Leci kaseta Disco Polo. Nóżka sama chodzi.",
+        "flavor_tech": "Przetarłeś monitor spirytusem. Pachnie robotą."
+    },
+    "property": {
+        "tracksuit": { "name": "Dres Abibas", "desc": "Trzy paski — klucz do sukcesu. Wygodny.", "text": "Szacunek na dzielni." },
+        "leather_jacket": { "name": "Skóra (używka)", "desc": "Z ramienia starszego brata. Trochę za duża.", "text": "Ciepła i nóż tak łatwo nie przebije." },
+        "pager": { "name": "Pager Motorola", "desc": "Jesteś w kontakcie. Piszczy ważnie.", "text": "Ktoś prosił o oddzwonienie." },
+        "player_cassette": { "name": "Walkman", "desc": "Muzyka łączy. Chińska podróbka.", "text": "Żre baterie jak głupi." },
+        "garage_metal": { "name": "Blaszak", "desc": "Świątynia faceta. Szpargały i ogórki.", "text": "Pachnie benzyną i wolnością." },
+        "vaz_2106": { "name": "Polonez Caro", "desc": "Kredens. Czasem odpala.", "text": "Jesteś zmotoryzowany. Szykuj pieniądze." },
+        "gold_chain": { "name": "Złoty łańcuch", "desc": "Złoto (pozłacane). Gruby jak palec.", "text": "Błyszczy w słońcu, oślepia wrogów." },
+        "kiosk_burnt": { "name": "Budka (Spalona)", "desc": "Wymaga remontu. Dochodowe miejsce.", "text": "Trzeba zainwestować, żeby działało." },
+        "vhs_player": { "name": "Wideo Panasonic", "desc": "Oglądamy Rambo i Emmanuelle.", "text": "Cała klatka schodzi się do ciebie." },
+        "jeep_cherokee": { "name": "Jeep Grand Cherokee", "desc": "Szeroki. Pije benzynę wiadrami.", "text": "Nawet tramwaje ustępują." },
+        "crimson_jacket": { "name": "Szpanerski Garnitur", "desc": "Szczyt mody. Widać z kosmosu.", "text": "Jesteś panem życia." },
+        "mobile_brick": { "name": "Komórka \"Cegła\"", "desc": "Nokia Mobira. Można zabić rzucając.", "text": "Halo, to ja!" },
+        "euro_renov_flat": { "name": "Mieszkanie po remoncie", "desc": "Jacuzzi, łuki, dywany.", "text": "Kto bogatemu zabroni." },
+        "guard_dog": { "name": "Rottweiler Tyson", "desc": "Je więcej niż ty. Kocha dzieci (na śniadanie).", "text": "Hau-hau. To znaczy \"nie podchodź\"." },
+        "sauna_private": { "name": "Prywatna Sauna", "desc": "Balia, dziewczyny, witki. Spotkania biznesowe.", "text": "Tu załatwia się sprawy." }
+    },
+    "education": {
+        "street_life": { "name": "Szkoła Życia", "desc": "Darmowy kurs przetrwania. Uczy biegać.", "text": "Wiesz już, gdzie lepiej nie sikać." },
+        "gym_basement": { "name": "Siłownia w piwnicy", "desc": "Wyciskamy żelastwo. +Siła.", "text": "Biceps rośnie, intelekt spada." },
+        "boxing": { "name": "Sekcja Bokserska", "desc": "Trener uczy jak uderzać.", "text": "Teraz możesz argumentować pięściami." },
+        "drive_school": { "name": "Szkoła Jazdy", "desc": "Prawo jazdy kat. B. Potrzebne do pracy kierowcy.", "text": "Instruktor wrzeszczał, ale zdałeś." },
+        "eng_cassette": { "name": "Angielski z kaset", "desc": "London is the capital.", "text": "Do you speak English? A little bit." },
+        "ptu_mech": { "name": "Technikum Samochodowe", "desc": "Uczymy się naprawiać młotkiem.", "text": "Dyplom jest, wiedzy brak." },
+        "courses_bookkeeping": { "name": "Kurs Księgowości", "desc": "Liczydło i księga przychodów.", "text": "Winien i ma się zgadza." },
+        "dale_carnegie": { "name": "Książki o sukcesie", "desc": "Jak przestać się martwić i zacząć żyć.", "text": "Uśmiechasz się do ludzi, myślą żeś głupi." },
+        "karate": { "name": "Wideo: Karate", "desc": "Nauka ciosów z filmów Bruce'a Lee.", "text": "Kija! Byle nie naciągnąć ścięgna." },
+        "tech_school": { "name": "Technikum Łączności", "desc": "Lutujemy układy, kradniemy kable.", "text": "Wiesz jak dzwonić za darmo." },
+        "fake_diploma": { "name": "Dyplom z bazaru", "desc": "Dowolna uczelnia, każda pieczątka.", "text": "Wygląda jak prawdziwy." },
+        "management_courses": { "name": "Szkoła Biznesu", "desc": "Uczą nosić garnitur i robić ważną minę.", "text": "Jesteś teraz \"Skutecznym Menedżerem\"." },
+        "law_corres": { "name": "Prawo (Zaocznie)", "desc": "Dla tych, co chcą załatwiać sprawy legalnie.", "text": "Dura lex, sed lex." },
+        "harvard_fax": { "name": "Harvard przez Faks", "desc": "Zdalna nauka dla elity.", "text": "Jesteś prawie Amerykaninem." },
+        "life_academy": { "name": "Akademia Życia", "desc": "Pełne poznanie zen lat 90-tych.", "text": "Zrozumiałeś życie i już się nie spieszysz." }
+    }
+}

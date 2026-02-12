@@ -1,21 +1,21 @@
 <template>
   <div class="tab-content">
       <div class="jobs-listing">
-          <h3>Вакансии</h3>
+          <h3>{{ $t('main.tabs.jobs') }}</h3>
           <div v-for="job in jobs" :key="job.id" class="job-card">
               <div class="job-header">
-                  <span class="job-title">{{ job.name }}</span>
+                  <span class="job-title">{{ $t(`jobs.${job.id}.name`) }}</span>
                   <span class="job-salary">~{{ game.getSalary(job.base_salary) }}₽/мес</span>
               </div>
-              <div class="job-desc">{{ job.desc }}</div>
-              
+              <div class="job-desc">{{ $t(`jobs.${job.id}.desc`) }}</div>
+
               <div class="job-actions">
                    <button 
                     class="btn-job" 
                     :disabled="game.job && game.job.id === job.id"
                     @click="applyJob(job.id)"
                    >
-                    {{ (game.job && game.job.id === job.id) ? 'Вы работаете здесь' : 'Устроиться' }}
+                    {{ (game.job && game.job.id === job.id) ? $t('common.employed') : $t('common.apply') }}
                    </button>
               </div>
           </div>
@@ -26,8 +26,10 @@
 <script setup>
 import { useGameStore } from '../../stores/game';
 import { JOBS_DB } from '../../data/jobs';
+import { useI18n } from 'vue-i18n';
 
 const game = useGameStore();
+const { t } = useI18n();
 const jobs = JOBS_DB;
 
 function applyJob(id) {
@@ -35,7 +37,7 @@ function applyJob(id) {
     const job = jobs.find(j => j.id === id);
     // Check reqs...
     game.job = job;
-    game.addLog(`Вы устроились: ${job.name}`);
+    game.addLog(`${t('common.employed_msg', { job: t(`jobs.${job.id}.name`) })}`);
 }
 </script>
 

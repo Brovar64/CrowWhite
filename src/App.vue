@@ -2,7 +2,16 @@
   <div class="app-container">
     <div class="main-window">
       <div class="menubar">
-        <span>Файл</span><span>Опции</span><span>Помощь</span>
+        <span>{{ $t('menu.file') }}</span>
+        <span>{{ $t('menu.options') }}</span>
+        <span>{{ $t('menu.help') }}</span>
+        <div class="lang-switcher" style="margin-left: auto; padding-right: 10px;">
+          <select v-model="$i18n.locale">
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+            <option value="pl">PL</option>
+          </select>
+        </div>
       </div>
 
       <div class="dashboard-area">
@@ -12,10 +21,10 @@
         <!-- Status Box -->
         <fieldset class="section-box status-box">
             <div class="date-info">
-                День <span id="day-num">{{ game.day }}</span> (Месяц <span id="month-num">{{ game.currentMonth }}</span>)
+                {{ $t('main.day') }} <span id="day-num">{{ game.day }}</span> ({{ $t('main.month') }} <span id="month-num">{{ game.currentMonth }}</span>)
             </div>
             <div class="today-action">
-                <div class="label">Текущее событие:</div>
+                <div class="label">{{ $t('main.event') }}</div>
                 <div class="value" id="today-event">{{ currentEventText }}</div>
             </div>
             <Dice @roll="game.makeTurn()" />
@@ -36,7 +45,7 @@
                     :class="{ active: currentTab === tab.id }"
                     @click="currentTab = tab.id"
                 >
-                    {{ tab.name }}
+                    {{ $t(`main.tabs.${tab.id}`) }}
                 </button>
             </div>
 
@@ -63,6 +72,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useGameStore } from './stores/game';
+import { useI18n } from 'vue-i18n';
 import Stats from './components/Stats.vue';
 import Dice from './components/Dice.vue';
 import GameLog from './components/GameLog.vue';
@@ -81,15 +91,15 @@ import TabEducation from './components/tabs/TabEducation.vue';
 import TabProperty from './components/tabs/TabProperty.vue';
 
 const game = useGameStore();
+const { t } = useI18n();
 
 const currentTab = ref('bank');
 const tabs = [
     { id: 'bank', name: 'Банк' },
     { id: 'stock', name: 'Биржа' },
-    { id: 'cards', name: 'Колода' },
+    { id: 'pc', name: 'Компьютер' },
     { id: 'jobs', name: 'Работа' },
     { id: 'business', name: 'Бизнес' },
-    { id: 'pc', name: 'Компьютер' },
     { id: 'education', name: 'Учеба' },
     { id: 'property', name: 'Имущество' }
 ];
@@ -99,7 +109,6 @@ const activeTabComponent = computed(() => {
         case 'bank': return TabBank;
         case 'stock': return TabStock;
         case 'jobs': return TabJobs;
-        case 'cards': return TabCards;
         case 'business': return TabBusiness;
         case 'pc': return TabPc;
         case 'education': return TabEducation;
@@ -109,10 +118,7 @@ const activeTabComponent = computed(() => {
 });
 
 const currentEventText = computed(() => {
-    // Simply return the last log or specific event state if needed
-    // But logic in store handles logging. 
-    // Maybe we need a specific "current event" field in store?
-    return "Ожидание хода..."; 
+    return t('main.wait'); 
 });
 
 onMounted(() => {
