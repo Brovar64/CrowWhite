@@ -1,0 +1,162 @@
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime&family=Press+Start+2P&display=swap');
+
+:root {
+    --bg-win: #d4d0c8;
+    --bg-dark: #808080;
+    --win-blue: #000080;
+    --card-bg: #fff;
+}
+
+body {
+    background: #008080;
+    font-family: 'Tahoma', sans-serif;
+    font-size: 11px;
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+}
+
+.app-container {
+    width: 1200px;
+    height: 900px;
+    flex-shrink: 0;
+}
+
+.main-window {
+    width: 100%;
+    height: 100%;
+    background-color: #c0c0c0;
+    border: 2px solid #fff;
+    border-right-color: #404040;
+    border-bottom-color: #404040;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.menubar {
+    background: var(--win-blue);
+    color: white;
+    padding: 2px 10px;
+    display: flex;
+    gap: 15px;
+    font-size: 14px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #808080;
+}
+
+.dashboard-area {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 5px;
+    height: 120px;
+    flex-shrink: 0;
+}
+
+.section-box {
+    background: #fff;
+    border: 1px solid #808080;
+    padding: 5px;
+    margin-bottom: 0;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+}
+
+.finance-box {
+    width: 300px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: auto;
+}
+
+.status-box {
+    flex: 1.5;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: #e0e0e0;
+}
+
+.stat-row { display: flex; justify-content: space-between; }
+.stat-row.large { font-weight: bold; font-size: 14px; color: green; }
+.stat-row.warning { color: red; }
+
+.middle-area {
+    display: flex;
+    gap: 5px;
+    flex: 1;
+    background: var(--bg-win);
+    border-top: 1px solid #fff;
+    padding-top: 5px;
+    min-height: 0; /* Important for flex items to shrink */
+}
+
+.main-work-area {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.tabs-bar {
+    display: flex;
+    gap: 2px;
+    margin-bottom: -2px;
+    z-index: 10;
+    padding-left: 5px;
+    overflow-x: auto;
+}
+
+.tab-btn {
+    background: #c0c0c0;
+    border: 1px solid #fff;
+    border-right: 1px solid #404040;
+    border-bottom: none;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
+.tab-btn.active {
+    font-weight: bold;
+    height: 22px;
+    margin-top: -2px;
+    z-index: 2;
+    border-top: 2px solid #fff;
+    background: #f0f0f0;
+}
+
+.workspace-split {
+    display: flex;
+    gap: 5px;
+    height: 100%;
+    border-top: 1px solid #fff;
+    padding: 5px;
+    background: var(--bg-win);
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+.calendar-wrapper {
+    width: 40%;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* LED Fonts for Bank */
+@font-face {
+  font-family: 'Digital';
+  src: url('https://cdnjs.cloudflare.com/ajax/libs/digital-7/1.00/digital-7.ttf'); 
+  /* Note: In a real project, download the font locally or use a reliable CDN */
+}
+
