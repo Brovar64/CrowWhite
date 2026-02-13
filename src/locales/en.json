@@ -1,9 +1,15 @@
 {
     "business": {
+        "buy_business": "Buy business",
+        "income": "Income",
+        "day": "day",
+        "risk": "Risk",
+        "buy_button": "Buy",
+        "your_assets": "Your assets",
+        "no_business": "No business. Work for the man...",
         "kiosk": {
             "name": "Kebab Stall",
-            "desc": "Profitable spot, but attracts racketeers.",
-            "buy": "Buy"
+            "desc": "Profitable spot, but attracts racketeers."
         },
         "video": {
             "name": "Video Salon",

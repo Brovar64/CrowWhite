@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { CONFIG } from '../data/config';
 import { CARDS_DB } from '../data/cards';
 import { ASSETS_DB, JOBS_DB } from '../data/jobs';
-import { BUSINESS_DB } from '../data/business';
+import { useBusinessStore } from '../stores/business';
 import { EDUCATION_DB } from '../data/education';
 import { PROPERTY_DB } from '../data/property';
 import { PC_PARTS, PC_TASKS, BBS_LIST } from '../data/pc_data';
@@ -195,7 +195,8 @@ export const useGameStore = defineStore('game', {
 
       this.processEvent();
       this.marketFluctuation();
-      this.processBusiness();
+      const business = useBusinessStore();
+      business.processDay();
       this.processBankDeposit();
     },
 
