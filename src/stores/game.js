@@ -7,6 +7,9 @@ import { EDUCATION_DB } from '../data/education';
 import { PROPERTY_DB } from '../data/property';
 import { PC_PARTS, PC_TASKS, BBS_LIST } from '../data/pc_data';
 import { Events } from '../data/events';
+import { i18n } from '../i18n';
+
+export const XP_PER_LEVEL = 100;
 
 export const useGameStore = defineStore('game', {
   state: () => ({
@@ -36,9 +39,33 @@ export const useGameStore = defineStore('game', {
       jacket: false
     },
     businesses: [],
-    education: {},
+    education: {
+        school: true // Basic school education
+    },
     property: {},
-    
+    stats: {
+        strength: 0,
+        intel: 0,
+        charisma: 0,
+        economy: 0, // renamed from commerce implicitly if it was intended to be commerce.
+                    // User asked for "Commerce" (Коммерция), but existing stat is "economy".
+                    // I will stick with 'economy' key but label it "Коммерция" in UI.
+        tech: 0,
+        authority: 0,
+        management: 0,
+        law: 0
+    },
+    statsExp: {
+        strength: 0,
+        intel: 0,
+        charisma: 0,
+        economy: 0,
+        tech: 0,
+        authority: 0,
+        management: 0,
+        law: 0
+    },
+
     // PC
     pcBuild: {
       cpu: null,
@@ -69,13 +96,72 @@ export const useGameStore = defineStore('game', {
     bankLimit: 50000,
     
     // Logs
-    logs: []
+    logs: [],
+    notifications: []
   }),
 
   actions: {
-    addLog(msg) {
+    addLog(msg, type='neutral', rarity=1, changes={}) {
       const dateStr = `[День ${this.day}]`;
-      this.logs.push(`${dateStr} ${msg}`);
+      const fullMsg = `${dateStr} ${msg}`;
+      this.logs.push(fullMsg);
+
+      // Add Notification
+      // Only for significant events or explicit calls
+      // Assuming addLog is called for everything, we might filter or just show all.
+      // For now, let's treat addLog as the source of notifications if it's an event.
+      // We will need to adapt calls to addLog to include more info or handle it here.
+
+      // If changes are present or it is a distinct event type, show notification
+      if (type !== 'neutral' || Object.keys(changes).length > 0) {
+        this.addNotification({
+           message: msg,
+           type,
+           rarity,
+           ...changes
+        });
+      }
+    },
+
+    addNotification(n) {
+        const id = Date.now() + Math.random();
+        this.notifications.push({ id, ...n });
+        setTimeout(() => {
+            this.removeNotification(id);
+        }, 1000);
+    },
+
+    removeNotification(id) {
+        this.notifications = this.notifications.filter(n => n.id !== id);
+    },
+
+    addStatExp(stat, amount) {
+        if (this.stats[stat] === undefined) return;
+
+        this.statsExp[stat] += amount;
+        let leveledUp = false;
+
+        while (this.statsExp[stat] >= XP_PER_LEVEL) {
+            this.statsExp[stat] -= XP_PER_LEVEL;
+            this.stats[stat]++;
+            leveledUp = true;
+        }
+
+        if (leveledUp) {
+            // Optional: Localize stat name if possible or use a map
+            const statNames = {
+                strength: 'Сила',
+                intel: 'Интеллект',
+                charisma: 'Харизма',
+                economy: 'Коммерция',
+                tech: 'Техника',
+                authority: 'Авторитет',
+                management: 'Менеджмент',
+                law: 'Право'
+            };
+            const name = statNames[stat] || stat;
+            this.addLog(`📈 ${name}: уровень повышен! (${this.stats[stat]})`);
+        }
     },
 
     initGame() {
@@ -123,7 +209,7 @@ export const useGameStore = defineStore('game', {
       this.mood -= 5;
       if (this.mood < 0) this.mood = 0;
 
-      // Penalty Check
+      // Penalty Check (Energy limits from Depression)
       if (this.mood < 30) {
           if (this.maxEnergy > 1) this.addLog("Депрессия... Сил нет.");
           this.maxEnergy = 1;
@@ -131,41 +217,88 @@ export const useGameStore = defineStore('game', {
           if (this.maxEnergy > 2) this.addLog("Настроение паршивое.");
           this.maxEnergy = 2;
       } else {
-           this.maxEnergy = (this.job && this.job.id === 'loader') ? 4 : 3;
+           // Base max energy.
+           this.maxEnergy = 3;
+           if (this.inventory.strength || this.inventory.gym) this.maxEnergy = 4;
       }
 
       let newDay = this.day + steps;
       let cardsToAdd = 0;
+
+      // === WORK LOGIC ===
+      // Работа выматывает.
+      let workedToday = false;
+      if (this.job) {
+          const jobEnergyCost = this.job.energy || 1; // По умолчанию 1
+          if (this.energy >= jobEnergyCost) {
+              this.energy -= jobEnergyCost;
+              workedToday = true;
+          } else {
+              this.addLog(`Прогул работы! Нет сил (нужно ${jobEnergyCost}⚡).`);
+          }
+      }
 
       // New Month Logic
       if (newDay > 30) {
           newDay = newDay - 30;
           this.currentMonth++;
           
-          this.money -= 100; // Living costs
-          
-          // Salary
+          this.addLog(`=== МЕСЯЦ ${this.currentMonth} ===`);
+
+          // === LIVING COSTS (Еда и жилье) ===
+          // Базовая стоимость жизни $50. Растет с курсом.
+          const livingCostBase = 50;
+          const livingCostRub = this.getRubCost(livingCostBase);
+
+          if (this.money >= livingCostRub) {
+              this.money -= livingCostRub;
+              this.addLog(`Расходы на жизнь: -${livingCostRub}₽`);
+          } else {
+              this.addLog(`Денег на еду нет! (-${livingCostRub}₽)`);
+              this.mood -= 30; // Сильный удар по морали
+              this.money = 0; // Банкрот (условно)
+              if (this.mood <= 0) this.addLog("Вы на дне. Пора что-то менять.");
+          }
+
+          // === SALARY ===
           if (this.job) {
-              const salary = this.getSalary(this.job.base_salary);
+              // Зарплата отстает от инфляции (SALARY_LAG)
+              // Если курс 100, а лаг 0.6, то платим как по курсу 60.
+              let salary = Math.floor(this.job.base_salary * this.exchangeRate * CONFIG.ECONOMY.SALARY_LAG);
+
+              if (!workedToday && steps > 1) {
+                   // Штраф за прогул в день перехода месяца (упрощение)
+                   salary = Math.floor(salary * 0.7);
+                   this.addLog('Зарплата урезана за прогулы.');
+              }
+
               this.money += salary;
               this.addLog(`Зарплата (${this.job.name}): +${salary}₽`);
+
+              // Job stat bonus
+              if (this.job.statBonus) {
+                  this.addStatExp(this.job.statBonus, 20); // Small passive gain
+              }
           }
 
           this.energy = this.maxEnergy;
           this.generateMonthEvents();
 
-          this.addLog(`=== МЕСЯЦ ${this.currentMonth} ===`);
-          
           // Taxes
           const tax = this.getRubCost(CONFIG.ECONOMY.TAX_BASE);
-          this.money -= tax;
-          this.addLog(`Налоги (${tax}₽) оплачены.`);
+          if (this.money >= tax) {
+             this.money -= tax;
+             this.addLog(`Налоги (${tax}₽) оплачены.`);
+          } else {
+             this.addLog("Налоги не оплачены! Проблемы с законом.");
+             // TODO: Add wanted level logic
+          }
 
           // Bank Interest
           if (this.bankDebt > 0) {
               const interest = Math.ceil(this.bankDebt * CONFIG.BANK.INTEREST_RATE);
               this.bankDebt += interest;
-              this.addLog(`Банк начислил % по кредиту: ${interest}₽`);
+              this.addLog(`Банк: % по кредиту -${interest}₽`);
           }
 
           cardsToAdd += 3;
@@ -217,26 +350,48 @@ export const useGameStore = defineStore('game', {
       let evt = null;
 
       if (evtType === 'bad') {
-          evt = Events.getRandom('bad');
-          if (this.activeBuffs.includes('shield')) {
+          evt = Events.getRandom('bad', this);
+          if (evt && this.activeBuffs.includes('shield')) {
               this.addLog(`ОТБИТО: ${evt.text}`);
               this.activeBuffs = this.activeBuffs.filter(b => b !== 'shield');
               return;
           }
       } else if (evtType === 'good') {
-          evt = Events.getRandom('good');
+          evt = Events.getRandom('good', this);
       } else if (evtType === 'neutral') {
-          evt = Events.getRandom('neutral');
+          evt = Events.getRandom('neutral', this);
       }
 
       if (evt) {
-          this.addLog(evt.text);
-          if (evt.money) this.money += evt.money;
-          if (evt.energy) {
-              this.energy += evt.energy;
-              if (this.energy > 5) this.energy = 5;
-              if (this.energy < 0) this.energy = 0;
-          }
+          // Localize if key exists
+          // Assuming i18n is available globally or we just use raw text for now if not hooked up in store
+          // But store doesn't have i18n instance usually.
+          // We will store the key in logs maybe?
+          // For now, let's use the text from DB (which is Russian mostly in logic, but we have English keys)
+          // Wait, we updated DB to use keys like "bad_gopnik_meet".
+          // We need to resolve text here or in UI.
+          // Let's resolve in UI Log.
+
+          // Actually, Events.getRandom returns a processed object with changes applied.
+          // We need to log it.
+          // Since we are in store, we don't have access to Vue I18n usually directly without setup.
+          // Let's just push the raw text for now or the key.
+
+          // The issue reported was "Cannot read properties of undefined (reading 'stocks')"
+          // This means `this` context was not passed correctly to getRandom or req function failed.
+          // I passed `this` (the store state) as second arg to getRandom above.
+
+          // Localize the event text using i18n global instance
+          const text = i18n.global.t(evt.textKey);
+
+          // Construct changes object for notification
+          const changes = {};
+          if (evt.moneyChange) changes.moneyChange = evt.moneyChange;
+          if (evt.dollarChange) changes.dollarChange = evt.dollarChange;
+          if (evt.energyChange) changes.energyChange = evt.energyChange;
+          if (evt.moodChange) changes.moodChange = evt.moodChange;
+
+          this.addLog(text, evt.type, evt.rarity, changes);
       }
     },
 
@@ -248,15 +403,20 @@ export const useGameStore = defineStore('game', {
           if (stock.price < 10) stock.price = 10;
       });
 
-      // Currency
-      const change = 1 + (Math.random() - 0.45) * 0.2;
+      // Currency Control
+      const volatility = CONFIG.ECONOMY.VOLATILITY;
+      const bias = CONFIG.ECONOMY.INFLATION_BIAS;
+
+      // Формула: Текущий * (Биас + (Рандом - 0.5) * Волатильность)
+      const change = bias + (Math.random() - 0.5) * volatility;
+
       this.exchangeRate = Math.floor(this.exchangeRate * change);
-      if(this.exchangeRate < 10) this.exchangeRate = 10;
+      if(this.exchangeRate < 6) this.exchangeRate = 6;
 
       if (Math.random() < CONFIG.ECONOMY.BLACK_TUESDAY_CHANCE) {
            this.addLog("ЧЕРНЫЙ ВТОРНИК! Рубль обвалился!");
-           this.money = Math.floor(this.money / 2);
-           this.exchangeRate = Math.floor(this.exchangeRate * 2);
+           // Гиперинфляционный скачок
+           this.exchangeRate = Math.floor(this.exchangeRate * 2.5);
       }
     },
 
@@ -304,6 +464,99 @@ export const useGameStore = defineStore('game', {
                 this.activeBuffs.push('shield');
                 this.addLog("Щит активирован!");
             }
+        }
+    },
+
+    // Actions for education
+    study(educationId) {
+        const edu = EDUCATION_DB[educationId];
+        if (!edu) return;
+
+        // Check already learned
+        if (this.education[educationId]) {
+            this.addLog('Это образование у вас уже есть.');
+            return;
+        }
+
+        // Check requirements
+        if (!this.checkRequirements(edu.req)) {
+            this.addLog('Не выполнены требования для обучения!');
+            return;
+        }
+
+        // Check cost
+        let canAfford = false;
+        if (edu.currency === 'dollars') {
+            if (this.dollars >= edu.cost) {
+                this.dollars -= edu.cost;
+                canAfford = true;
+            }
+        } else {
+            const costRub = edu.cost; // Or adjusted by inflation? Keeping flat for now as in DB
+            if (this.money >= costRub) {
+                this.money -= costRub;
+                canAfford = true;
+            }
+        }
+
+        if (canAfford) {
+            this.education[educationId] = true;
+
+            // Apply Stats
+            if (edu.stats) {
+                for(const [key, val] of Object.entries(edu.stats)) {
+                    if (key === 'fake') continue; // Flag
+                    // Give full levels for education
+                    this.addStatExp(key, val * XP_PER_LEVEL);
+                }
+            }
+
+            this.addLog(`Обучение завершено: ${edu.name}`);
+        } else {
+            this.addLog('Не хватает денег на обучение.');
+        }
+    },
+
+    checkRequirements(req) {
+        if (!req) return true;
+        for (const [key, val] of Object.entries(req)) {
+            // Check stats
+            if (this.stats[key] !== undefined) {
+                if (this.stats[key] < val) return false;
+            }
+            // Check inventory/flags
+            else if (this.inventory[key] !== undefined) {
+                 if (!this.inventory[key]) return false;
+            }
+            // Check education
+            else if (EDUCATION_DB[key]) {
+                 if (!this.education[key]) return false;
+            }
+            // Check other flags like 'english', 'license' if they are derived from education
+            else {
+                 // Try to find if any owned education gives this perk
+                 const hasPerk = Object.keys(this.education).some(eduId => {
+                     // Only check if we actually have this education (value is true)
+                     if (!this.education[eduId]) return false;
+
+                     const e = EDUCATION_DB[eduId];
+                     return e && e.perk && e.perk.code === key;
+                 });
+                 if (!hasPerk && !this.inventory[key]) return false;
+            }
+        }
+        return true;
+    },
+
+    getJob(jobId) {
+        const job = JOBS_DB.find(j => j.id === jobId);
+        if (!job) return;
+
+        if (this.checkRequirements(job.req)) {
+            this.job = job;
+            this.addLog(`Вы устроились: ${job.name}`);
+        } else {
+            this.addLog('Вы не подходите для этой работы.');
         }
     },
 

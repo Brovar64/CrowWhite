@@ -15,9 +15,6 @@
       </div>
 
       <div class="dashboard-area">
-        <!-- Stats -->
-        <Stats />
-        
         <!-- Status Box -->
         <fieldset class="section-box status-box">
             <div class="date-info">
@@ -32,8 +29,9 @@
       </div>
 
       <div class="middle-area">
-        <!-- Log -->
-        <GameLog />
+        <div class="left-sidebar">
+          <Stats />
+        </div>
 
         <!-- Main Workspace -->
         <div class="main-work-area">
@@ -65,6 +63,11 @@
       <!-- Hand -->
       <Hand />
 
+      <FloatingNumbers />
+
+      <!-- Notifications -->
+      <Notifications />
+
     </div>
   </div>
 </template>
@@ -75,10 +78,12 @@ import { useGameStore } from './stores/game';
 import { useI18n } from 'vue-i18n';
 import Stats from './components/Stats.vue';
 import Dice from './components/Dice.vue';
-import GameLog from './components/GameLog.vue';
+// GameLog removed
+import Notifications from './components/Notifications.vue';
 import ContentPanel from './components/ContentPanel.vue';
 import Calendar from './components/Calendar.vue';
 import Hand from './components/Hand.vue';
+import FloatingNumbers from './components/FloatingNumbers.vue';
 
 // Tabs
 import TabBank from './components/tabs/TabBank.vue';

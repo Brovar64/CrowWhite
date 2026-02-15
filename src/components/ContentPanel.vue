@@ -34,7 +34,7 @@ const currentTabName = computed(() => {
   padding: 10px;
   background: #f0f0f0;
   min-height: 0; /* Changed from 300px to 0 to allow shrinking */
-  box-shadow: inset 2px 2px 5px rgba(0,0,0,0.1);
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.2);
   position: relative;
   overflow: auto;
   box-sizing: border-box;
