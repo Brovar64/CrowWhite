@@ -208,6 +208,8 @@ export const useGameStore = defineStore('game', {
     movePlayer(steps) {
       // Mood Decay
       this.mood -= 5;
+      this.marketFluctuation();
+
       if (this.mood < 0) this.mood = 0;
 
       // Penalty Check (Energy limits from Depression)
@@ -320,7 +322,6 @@ export const useGameStore = defineStore('game', {
       if (cardsToAdd > 0) this.drawHand(cardsToAdd);
 
       this.processEvent();
-      this.marketFluctuation();
       const business = useBusinessStore();
       business.processDay();
       this.processBankDeposit();
@@ -424,10 +425,12 @@ export const useGameStore = defineStore('game', {
       const bias = CONFIG.ECONOMY.INFLATION_BIAS;
 
       // Формула: Текущий * (Биас + (Рандом - 0.5) * Волатильность)
-      const change = bias + (Math.random() - 0.5) * volatility;
+      const change = bias + (Math.random() - 0.25) * volatility;
 
-      this.exchangeRate = Math.floor(this.exchangeRate * change);
-      if(this.exchangeRate < 6) this.exchangeRate = 6;
+      // this.exchangeRate = Math.floor(this.exchangeRate * change);
+      this.exchangeRate = Math.floor(this.exchangeRate * change * 100) / 100;
+      console.log(change)
+      // if(this.exchangeRate < 6) this.exchangeRate = 6;
 
       if (Math.random() < CONFIG.ECONOMY.BLACK_TUESDAY_CHANCE) {
            this.addLog("ЧЕРНЫЙ ВТОРНИК! Рубль обвалился!");

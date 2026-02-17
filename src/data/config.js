@@ -18,8 +18,8 @@ export const CONFIG = {
         LOCAL_INFLATION: 1.05, // Инфляция местных товаров
         TAX_BASE: 10,        // Базовый налог в $ (пересчитывается в рубли)
         BLACK_TUESDAY_CHANCE: 0.015, // Шанс обвала рубля
-        VOLATILITY: 0.1, // High volatility (+/- 10%)
-        INFLATION_BIAS: 1.02 // Daily 2% trend upwards (~80% monthly inflation)
+        VOLATILITY: 0.005, // High volatility (+/- 10%)
+        INFLATION_BIAS: 1.000 // Daily 2% trend upwards (~80% monthly inflation)
     },
 
     // Настройки банка
