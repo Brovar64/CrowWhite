@@ -15,7 +15,20 @@
       </div>
 
       <div class="dashboard-area">
-        <!-- Status Box -->
+
+        <div class="section-box status-box">
+          <div v-if="game.activeBuffs.length === 0" class="no-buffs-text">Нет эффектов</div>
+          <div
+              v-for="buff in game.activeBuffs"
+              :key="buff.id"
+              class="buff-icon"
+              :title="buff.name + ' (' + buff.duration + ' дн.)'"
+          >
+            <img src="https://dummyimage.com/64" alt="icon">
+            <span class="buff-duration-badge">{{ buff.duration }}</span>
+          </div>
+        </div>
+
         <fieldset class="section-box status-box">
             <div class="date-info">
                 {{ $t('main.day') }} <span id="day-num">{{ game.day }}</span> ({{ $t('main.month') }} <span id="month-num">{{ game.currentMonth }}</span>)
@@ -95,6 +108,8 @@ import TabPc from './components/tabs/TabPc.vue';
 import TabEducation from './components/tabs/TabEducation.vue';
 import TabProperty from './components/tabs/TabProperty.vue';
 
+import TabEntertainment from './components/tabs/TabEntertainment.vue';
+
 const game = useGameStore();
 const isRollDisabled = computed(() => game.isEventLocked);
 const { t } = useI18n();
@@ -102,6 +117,7 @@ const { t } = useI18n();
 const currentTab = ref('bank');
 const tabs = [
     { id: 'bank', name: 'Банк' },
+    { id: 'entertainment', name: 'Развлечения' },
     { id: 'stock', name: 'Биржа' },
     { id: 'pc', name: 'Компьютер' },
     { id: 'jobs', name: 'Работа' },
@@ -113,6 +129,7 @@ const tabs = [
 const activeTabComponent = computed(() => {
     switch(currentTab.value) {
         case 'bank': return TabBank;
+        case 'entertainment': return TabEntertainment;
         case 'stock': return TabStock;
         case 'jobs': return TabJobs;
         case 'business': return TabBusiness;
@@ -134,4 +151,56 @@ onMounted(() => {
 
 <style>
 @import './assets/base.css';
+
+/* Buffs styles */
+.buffs-row {
+    display: flex;
+    gap: 4px;
+    margin: 5px 0;
+    min-height: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: rgba(0,0,0,0.05);
+    padding: 2px;
+    border-radius: 2px;
+}
+
+.no-buffs-text {
+    font-size: 0.8em;
+    color: #999;
+    font-style: italic;
+    width: 100%;
+    text-align: center;
+}
+
+.buff-icon {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    border: 1px solid #777;
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: help;
+}
+
+/*.buff-icon img {
+    width: 64px;
+    height: 64px;
+    opacity: 0.8;
+}  */
+
+.buff-duration-badge {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background: #d32f2f;
+    color: white;
+    font-size: 8px;
+    padding: 0 2px;
+    border-radius: 2px;
+    line-height: 1;
+    font-weight: bold;
+}
 </style>

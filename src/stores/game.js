@@ -81,8 +81,8 @@ export const useGameStore = defineStore('game', {
 
     // Cards
     hand: [],
-    activeBuffs: [],
-    
+    activeBuffs: [], // Array of objects: { id, duration, effect, value, name }
+
     // Stocks
     stocks: [
       { id: 'oil', name: 'Нефть', price: 10000, owned: 0 },
@@ -210,20 +210,16 @@ export const useGameStore = defineStore('game', {
       this.mood -= 5;
       this.marketFluctuation();
 
+      // Process Buffs (decrease duration)
+      if (this.activeBuffs.length > 0) {
+          this.activeBuffs.forEach(b => b.duration--);
+          this.activeBuffs = this.activeBuffs.filter(b => b.duration > 0);
+      }
+
       if (this.mood < 0) this.mood = 0;
 
-      // Penalty Check (Energy limits from Depression)
-      if (this.mood < 30) {
-          if (this.maxEnergy > 1) this.addLog("Депрессия... Сил нет.");
-          this.maxEnergy = 1;
-      } else if (this.mood < 60) {
-          if (this.maxEnergy > 2) this.addLog("Настроение паршивое.");
-          this.maxEnergy = 2;
-      } else {
-           // Base max energy.
-           this.maxEnergy = 3;
-           if (this.inventory.strength || this.inventory.gym) this.maxEnergy = 4;
-      }
+      // Recalculate Max Energy
+      this.recalcMaxEnergy();
 
       let newDay = this.day + steps;
       let cardsToAdd = 0;
@@ -345,9 +341,11 @@ export const useGameStore = defineStore('game', {
 
       if (evtType === 'bad') {
           evt = Events.getRandom('bad', this);
-          if (evt && this.activeBuffs.includes('shield')) {
+          if (evt && this.activeBuffs.some(b => b.id === 'shield')) {
               this.addLog(`ОТБИТО: ${evt.text}`);
-              this.activeBuffs = this.activeBuffs.filter(b => b !== 'shield');
+              // Remove shield (consumable)
+              const idx = this.activeBuffs.findIndex(b => b.id === 'shield');
+              if (idx !== -1) this.activeBuffs.splice(idx, 1);
               return;
           }
       } else if (evtType === 'good') {
@@ -480,10 +478,61 @@ export const useGameStore = defineStore('game', {
             }
         } else if (card.type === 'buff') {
             if (card.effect === 'shield') {
-                this.activeBuffs.push('shield');
+                this.applyBuff({
+                    id: 'shield',
+                    name: 'Щит',
+                    duration: 999, // Permanent until used
+                    effect: 'shield',
+                    value: 1
+                });
                 this.addLog("Щит активирован!");
             }
         }
+    },
+
+    applyBuff(buff) {
+        console.log(buff)
+        // activeBuffs: [], // Array of objects: { id, duration, effect, value, name }
+        // Remove existing buff of same type if not stackable?
+        // Or same ID.
+        const existingIdx = this.activeBuffs.findIndex(b => b.id === buff.id);
+
+        if (existingIdx !== -1) {
+             this.activeBuffs[existingIdx] = { ...buff }; // Refresh
+        } else {
+             this.activeBuffs.push({ ...buff });
+        }
+
+        // Apply immediate effect if needed (e.g. max_energy calculation update)
+        // But max_energy is recalculated in movePlayer.
+        // If we want it to be visible immediately, we should trigger recalculation or update it here.
+        if (buff.effect === 'max_energy') {
+             this.recalcMaxEnergy();
+        }
+    },
+
+        recalcMaxEnergy() {
+        let base = 3;
+        if (this.inventory.strength || this.inventory.gym) base = 4;
+
+        let limit = 99;
+        if (this.mood < 30) {
+            limit = 1;
+        } else if (this.mood < 60) {
+            limit = 2;
+        }
+
+        let bonus = 0;
+        // Sum up all active max_energy buffs
+        this.activeBuffs.forEach(b => {
+            if (b.effect === 'max_energy') bonus += b.value;
+        });
+
+        // Apply mood limit to base energy only
+        let effectiveBase = base;
+        if (limit < base) effectiveBase = limit;
+
+        this.maxEnergy = effectiveBase + bonus;
     },
 
     // Actions for education

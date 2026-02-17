@@ -15,6 +15,7 @@ const props = defineProps(['currentTab']);
 const currentTabName = computed(() => {
   const map = {
     'bank': 'Финансы',
+    'entertainment': 'Развлечения',
     'stock': 'Биржа',
     'cards': 'Колода',
     'jobs': 'Рынок труда',
