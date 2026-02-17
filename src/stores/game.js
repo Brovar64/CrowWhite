@@ -94,9 +94,10 @@ export const useGameStore = defineStore('game', {
     bankDeposit: 0,
     bankDebt: 0,
     bankLimit: 50000,
-    
-    // Logs
+
+      //Logs
     logs: [],
+    isEventLocked: false,
     notifications: []
   }),
 
@@ -128,7 +129,7 @@ export const useGameStore = defineStore('game', {
         this.notifications.push({ id, ...n });
         setTimeout(() => {
             this.removeNotification(id);
-        }, 1000);
+        }, 5000);
     },
 
     removeNotification(id) {
@@ -230,6 +231,9 @@ export const useGameStore = defineStore('game', {
       let workedToday = false;
       if (this.job) {
           const jobEnergyCost = this.job.energy || 1; // По умолчанию 1
+          if (this.job.statBonus) {
+              this.addStatExp(this.job.statBonus, 1);
+          }
           if (this.energy >= jobEnergyCost) {
               this.energy -= jobEnergyCost;
               workedToday = true;
@@ -266,19 +270,8 @@ export const useGameStore = defineStore('game', {
               // Если курс 100, а лаг 0.6, то платим как по курсу 60.
               let salary = Math.floor(this.job.base_salary * this.exchangeRate * CONFIG.ECONOMY.SALARY_LAG);
 
-              if (!workedToday && steps > 1) {
-                   // Штраф за прогул в день перехода месяца (упрощение)
-                   salary = Math.floor(salary * 0.7);
-                   this.addLog('Зарплата урезана за прогулы.');
-              }
-
               this.money += salary;
               this.addLog(`Зарплата (${this.job.name}): +${salary}₽`);
-
-              // Job stat bonus
-              if (this.job.statBonus) {
-                  this.addStatExp(this.job.statBonus, 20); // Small passive gain
-              }
           }
 
           this.energy = this.maxEnergy;
@@ -363,36 +356,59 @@ export const useGameStore = defineStore('game', {
       }
 
       if (evt) {
-          // Localize if key exists
-          // Assuming i18n is available globally or we just use raw text for now if not hooked up in store
-          // But store doesn't have i18n instance usually.
-          // We will store the key in logs maybe?
-          // For now, let's use the text from DB (which is Russian mostly in logic, but we have English keys)
-          // Wait, we updated DB to use keys like "bad_gopnik_meet".
-          // We need to resolve text here or in UI.
-          // Let's resolve in UI Log.
-
-          // Actually, Events.getRandom returns a processed object with changes applied.
-          // We need to log it.
-          // Since we are in store, we don't have access to Vue I18n usually directly without setup.
-          // Let's just push the raw text for now or the key.
-
-          // The issue reported was "Cannot read properties of undefined (reading 'stocks')"
-          // This means `this` context was not passed correctly to getRandom or req function failed.
-          // I passed `this` (the store state) as second arg to getRandom above.
-
           // Localize the event text using i18n global instance
+          // For interactive events, textKey already points to events.id.text
+          // For passive events, textKey points to events.id (which is a string in ru.json)
           const text = i18n.global.t(evt.textKey);
 
-          // Construct changes object for notification
-          const changes = {};
-          if (evt.moneyChange) changes.moneyChange = evt.moneyChange;
-          if (evt.dollarChange) changes.dollarChange = evt.dollarChange;
-          if (evt.energyChange) changes.energyChange = evt.energyChange;
-          if (evt.moodChange) changes.moodChange = evt.moodChange;
+          if (evt.isInteractive) {
+              this.isEventLocked = true;
+              // Interactive event: Add notification with choices
+              this.addNotification({
+                  ...evt,
+                  message: text,
+                  // We preserve 'choices' from evt
+              });
+
+          } else {
+              // Passive event: Effects already applied in Events.getRandom -> processPassiveEvent
+
+              // Construct changes object for notification/log
+              const changes = {};
+              if (evt.moneyChange) changes.moneyChange = evt.moneyChange;
+              if (evt.dollarChange) changes.dollarChange = evt.dollarChange;
+              if (evt.energyChange) changes.energyChange = evt.energyChange;
+              if (evt.moodChange) changes.moodChange = evt.moodChange;
 
           this.addLog(text, evt.type, evt.rarity, changes);
+          }
       }
+    },
+
+    resolveEventChoice(notificationId, choiceId) {
+        // Find notification
+        const notif = this.notifications.find(n => n.id === notificationId);
+        if (!notif) return;
+
+        // Find choice
+        const choice = notif.choices.find(c => c.id === choiceId);
+        if (!choice) return;
+
+        // Check requirements again just in case
+        if (choice.req && !choice.req(this)) {
+            this.addLog("Не выполнены условия для этого выбора!");
+            return;
+        }
+
+        // Apply effect
+        let changes = {};
+        if (choice.effect) {
+             const res = choice.effect(this);
+             if (res) changes = res;
+        }
+
+        // Remove notification
+        this.removeNotification(notificationId);
     },
 
     marketFluctuation() {

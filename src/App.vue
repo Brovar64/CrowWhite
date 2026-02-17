@@ -24,7 +24,7 @@
                 <div class="label">{{ $t('main.event') }}</div>
                 <div class="value" id="today-event">{{ currentEventText }}</div>
             </div>
-            <Dice @roll="game.makeTurn()" />
+            <Dice :disabled="isRollDisabled" @roll="game.makeTurn()" />
         </fieldset>
       </div>
 
@@ -96,6 +96,7 @@ import TabEducation from './components/tabs/TabEducation.vue';
 import TabProperty from './components/tabs/TabProperty.vue';
 
 const game = useGameStore();
+const isRollDisabled = computed(() => game.isEventLocked);
 const { t } = useI18n();
 
 const currentTab = ref('bank');

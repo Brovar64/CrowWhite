@@ -55,6 +55,7 @@ export const JOBS_DB = [
         desc: 'Метла, снег и свежий воздух. Требуется: наличие рук.',
         req: {},
         statBonus: 'strength',
+        statBonusAmount: 1,
         perk: { name: 'Находки', desc: 'Шанс найти мелочь (50-100₽) каждое утро.' }
     },
     {
@@ -66,6 +67,7 @@ export const JOBS_DB = [
         desc: 'Мешки с цементом сами себя не перенесут.',
         req: { strength: 1 }, 
         statBonus: 'strength',
+        statBonusAmount: 1,
         perk: { name: 'Физкультура', desc: 'Бесплатная прокачка Силы со временем.' }
     },
     {
@@ -87,6 +89,7 @@ export const JOBS_DB = [
         desc: 'Мерзнешь у метро, пристаешь к людям.',
         req: { charisma: 1 },
         statBonus: 'charisma',
+        statBonusAmount: 1,
         perk: { name: 'Коммуникабельность', desc: 'Медленно качает Харизму.' }
     },
     {
@@ -98,6 +101,7 @@ export const JOBS_DB = [
         desc: 'Сигареты, жвачки, пиво. Надо уметь считать сдачу.',
         req: { intel: 1, economy: 1 },
         statBonus: 'economy',
+        statBonusAmount: 1,
         perk: { name: 'Левак', desc: 'Иногда можно продать "из-под полы" (+доход).' }
     },
     {
@@ -109,6 +113,7 @@ export const JOBS_DB = [
         desc: 'Развоз пьяных клиентов по ночам. Рискованно.',
         req: { car: true, license: true },
         statBonus: 'tech',
+        statBonusAmount: 1,
         perk: { name: 'Колеса', desc: 'Бесплатный проезд по городу (экономия времени/денег).' }
     },
     {
@@ -120,6 +125,7 @@ export const JOBS_DB = [
         desc: 'Включать Рэмбо и собирать по рублю. Мечта.',
         req: { tech: 1 },
         statBonus: 'tech',
+        statBonusAmount: 1,
         perk: { name: 'Киноман', desc: 'Высокое настроение (+Mood каждый день).' }
     },
     {
@@ -131,6 +137,7 @@ export const JOBS_DB = [
         desc: 'Купи-продай на рынке. Турция, Польша, клетчатые сумки.',
         req: { charisma: 2, economy: 1 },
         statBonus: 'economy',
+        statBonusAmount: 1,
         perk: { name: 'Торгаш', desc: 'Скидка 10% на все покупки вещей.' }
     },
     {
@@ -142,6 +149,7 @@ export const JOBS_DB = [
         desc: '"Доллары, марки, покупка, продажа!"',
         req: { economy: 2, strength: 2 }, 
         statBonus: 'economy',
+        statBonusAmount: 1,
         perk: { name: 'Курс', desc: 'Лучший курс обмена валюты в городе.' }
     },
     {
@@ -153,6 +161,7 @@ export const JOBS_DB = [
         desc: 'Кожаная куртка, рация, лицо кирпичом.',
         req: { strength: 4, boxing: true },
         statBonus: 'strength',
+        statBonusAmount: 1,
         perk: { name: 'Крыша', desc: 'Меньше проблем с уличными гопниками.' }
     },
     {
@@ -164,6 +173,7 @@ export const JOBS_DB = [
         desc: 'Сводить дебет с кредитом для серьезных людей.',
         req: { accounting: true, intel: 3, economy: 3 },
         statBonus: 'economy',
+        statBonusAmount: 1,
         perk: { name: 'Белая касса', desc: 'Налоги меньше на 20%.' }
     },
     {
@@ -175,6 +185,7 @@ export const JOBS_DB = [
         desc: 'Скандалы, интриги, расследования. Газета "Спид-Инфо".',
         req: { english: true, charisma: 4 },
         statBonus: 'charisma',
+        statBonusAmount: 1,
         perk: { name: 'Инсайд', desc: 'Узнаешь новости раньше всех (бонусы к акциям).' }
     },
     {
@@ -186,6 +197,7 @@ export const JOBS_DB = [
         desc: 'Чисто, тепло, компьютер. Почти Европа.',
         req: { degree: 1, computer: true, economy: 2, intel: 4 },
         statBonus: 'economy',
+        statBonusAmount: 1,
         perk: { name: 'Кредит', desc: 'Банковский лимит кредита х2.' }
     },
     {
@@ -197,6 +209,7 @@ export const JOBS_DB = [
         desc: 'Офис, кондиционер, пасьянс "Косынка".',
         req: { manager: true, computer: true, intel: 2, economy: 2 },
         statBonus: 'management',
+        statBonusAmount: 1,
         perk: { name: 'Связи', desc: 'Банковский процент по вкладу выше (+5%).' }
     },
     {
@@ -208,6 +221,7 @@ export const JOBS_DB = [
         desc: 'Управлять работягами и воровать детали вагонами.',
         req: { management: true, tech: 2, authority: 3 },
         statBonus: 'management',
+        statBonusAmount: 1,
         perk: { name: 'Несуна', desc: 'Периодически приносит домой ценный "хлам".' }
     },
     {
@@ -219,6 +233,7 @@ export const JOBS_DB = [
         desc: 'Свой кабинет, секретарша, малиновый пиджак.',
         req: { degree: 1, jacket: true, management: 3, authority: 5 },
         statBonus: 'management',
+        statBonusAmount: 1,
         perk: { name: 'Босс', desc: 'Пассивный доход от "инвестиций" (непонятно откуда).' }
     },
     {
@@ -230,6 +245,7 @@ export const JOBS_DB = [
         desc: 'Возить очень важного папика на Мерседесе.',
         req: { car: true, license: true, driver_exp: true, authority: 5 },
         statBonus: 'authority',
+        statBonusAmount: 1,
         perk: { name: 'Случайный свидетель', desc: 'Иногда перепадают очень крупные чаевые в $.' }
     },
     {
@@ -241,6 +257,7 @@ export const JOBS_DB = [
         desc: 'Носить портфель, решать вопросики, пилить бюджет.',
         req: { law: true, charisma: 5, suit: true },
         statBonus: 'authority',
+        statBonusAmount: 5,
         perk: { name: 'Неприкосновенность', desc: 'Иммунитет к арестам.' }
     },
     {
@@ -252,6 +269,7 @@ export const JOBS_DB = [
         desc: 'Вращайте барабан! Вся страна вас знает.',
         req: { charisma: 8, fame: true },
         statBonus: 'charisma',
+        statBonusAmount: 5,
         perk: { name: 'Звезда', desc: 'Все услуги (врачи, магазины) дешевле или бесплатно.' }
     }
 ];

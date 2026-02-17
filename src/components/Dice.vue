@@ -1,13 +1,27 @@
 <template>
   <div class="dice-area">
     <div id="dice-visual" class="dice-3d">●</div>
-    <button id="btn-roll" class="btn-roll" @click="emit('roll')">ХОД (Бросок)</button>
+    <button
+        id="btn-roll"
+        class="btn-roll"
+        :disabled="disabled"
+        @click="emit('roll')"
+    >
+      ХОД (Бросок)
+    </button>
   </div>
 </template>
 
 <script setup>
+const props = defineProps({
+  disabled: {
+    type: Boolean,
+    default: false
+  }
+});
 const emit = defineEmits(['roll']);
 </script>
+
 
 <style scoped>
 .dice-area {

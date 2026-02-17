@@ -38,8 +38,31 @@
             </div>
           </div>
 
-          <div class="actions">
-            <button @click="removeNotification(notif.id)">OK</button>
+          <div class="choices-list" v-if="notif.choices && notif.choices.length > 0">
+            <button
+              v-for="choice in notif.choices"
+              :key="choice.id"
+              class="choice-btn"
+              :disabled="!canChoose(choice)"
+              @click="resolveChoice(notif.id, choice)"
+            >
+              <div class="choice-content">
+                <span class="choice-text">{{ $t(choice.textKey) || choice.id }}</span>
+                <span v-if="choice.reqStats" class="req-text" :class="{ 'req-met': canChoose(choice), 'req-unmet': !canChoose(choice) }">
+                  Условие: {{ getReqText(choice) }}
+                </span>
+                <div v-if="choice.changes" class="choice-changes">
+                  <b>Итог:</b>
+                  <span v-for="(val, key) in choice.changes" :key="key" :class="getChangeClass(val)">
+                      {{ localizedChanges[key] || key }}: {{ val > 0 ? '+' : ''}}{{ val }}
+                  </span>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div class="actions" v-else>
+            <button class="ok-btn" @click="removeNotification(notif.id)">OK</button>
           </div>
         </div>
       </div>
@@ -50,16 +73,82 @@
 <script setup>
 import { computed } from 'vue';
 import { useGameStore } from '../stores/game';
+import { i18n } from '../i18n';
 
 const game = useGameStore();
 const notifications = computed(() => game.notifications);
+// Новая computed для локализованных changes
+const localizedChanges = computed(() => ({
+  money: i18n.global.t('common.stats.money'),
+  dollars: i18n.global.t('common.stats.dollars'),
+  energy: i18n.global.t('common.stats.energy'),
+  mood: i18n.global.t('common.stats.mood'),
+  strength: i18n.global.t('common.stats.strength'),
+  charisma: i18n.global.t('common.stats.charisma'),
+  intel: i18n.global.t('common.stats.intel'),
+  tech: i18n.global.t('common.stats.tech'),
+  economy: i18n.global.t('common.stats.economy'),
+  authority: i18n.global.t('common.stats.authority'),
+  strength_exp: i18n.global.t('common.stats.strength_exp'),
+  charisma_exp: i18n.global.t('common.stats.charisma_exp'),
+  intel_exp: i18n.global.t('common.stats.intel_exp'),
+  tech_exp: i18n.global.t('common.stats.tech_exp'),
+  economy_exp: i18n.global.t('common.stats.economy_exp'),
+  authority_exp: i18n.global.t('common.stats.authority_exp'),
+  chance: i18n.global.t('common.stats.chance'),
+  desc: i18n.global.t('common.stats.desc')
+}));
+
 
 function removeNotification(id) {
   game.removeNotification(id);
 }
 
+function resolveChoice(notifId, choice) {
+  // Execute effect
+  if (choice.effect) {
+    choice.effect(game);
+  }
+  removeNotification(notifId);
+  game.isEventLocked = false;
+}
+
 function hasChanges(n) {
   return n.moneyChange || n.dollarChange || n.energyChange || n.moodChange;
+}
+
+function canChoose(choice) {
+  if (!choice.req) return true;
+  return choice.req(game);
+}
+
+// function getReqText(choice) {
+//   if (!choice.reqStats) return '';
+//   let parts = [];
+//   for (const [key, val] of Object.entries(choice.reqStats)) {
+//       parts.push(`${key}: ${val}`);
+//   }
+//   return parts.join(', ');
+// }
+function getReqText(choice) {
+  if (!choice.reqStats) return '';
+  let parts = [];
+  for (const [key, val] of Object.entries(choice.reqStats)) {
+    const statName = i18n.global.t(`common.stats.${key}`);  // "Сила"
+    if (val === true) {
+      parts.push(statName); // Просто "Малиновый пиджак"
+    } else {
+      parts.push(`${statName}: ${val}`); // "Сила: 3"
+    }
+  }
+  return parts.join(', ');
+}
+
+function getChangeClass(val) {
+    if (typeof val === 'number') {
+        return val > 0 ? 'plus' : 'minus';
+    }
+    return '';
 }
 </script>
 
@@ -68,17 +157,18 @@ function hasChanges(n) {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  width: 300px;
+  width: 320px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   z-index: 9999;
-  pointer-events: none; /* Let clicks pass through empty areas */
+  pointer-events: none;
 }
 
 .notification-card {
-  pointer-events: auto; /* Enable clicks on cards */
+  pointer-events: auto;
   box-shadow: 4px 4px 10px rgba(0,0,0,0.5);
+  animation: popIn 0.3s ease-out;
 }
 
 /* Win95 Window Styles */
@@ -94,7 +184,7 @@ function hasChanges(n) {
 .win95-title-bar {
   background: #000080;
   color: white;
-  padding: 2px 4px;
+  padding: 3px 4px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -122,25 +212,25 @@ function hasChanges(n) {
   padding: 10px;
 }
 
-/* Rarity Styles */
 .rarity-badge {
-  color: #daa520; /* Gold stars */
+  color: #daa520;
   font-size: 16px;
   margin-bottom: 5px;
   text-shadow: 1px 1px 0 #000;
 }
 
 .notification-card.bad .win95-title-bar {
-  background: #800000; /* Dark Red */
+  background: #800000;
 }
 
 .notification-card.good .win95-title-bar {
-  background: #008000; /* Dark Green */
+  background: #008000;
 }
 
 .message {
-  margin: 5px 0;
+  margin: 5px 0 10px 0;
   line-height: 1.4;
+  font-weight: bold;
 }
 
 .changes {
@@ -154,21 +244,85 @@ function hasChanges(n) {
 .plus { color: #008000; }
 .minus { color: #d00000; }
 
+.choices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.choice-btn {
+  padding: 6px 10px;
+  border: 2px solid;
+  border-color: #dfdfdf #404040 #404040 #dfdfdf;
+  background: #c0c0c0;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+}
+
+.choice-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.choice-changes {
+    font-size: 11px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.choice-btn:active {
+  border-color: #404040 #dfdfdf #dfdfdf #404040;
+}
+
+.choice-btn:disabled {
+  color: #888;
+  cursor: not-allowed;
+  border-color: #c0c0c0;
+  background: #d4d4d4;
+}
+
+.req-text {
+  font-size: 11px;
+  color: #555;
+  margin-bottom: 2px;
+}
+.req-text.req-unmet {
+  color: #d00000;
+}
+.req-text.req-met {
+  color: #008000;
+}
+.choice-btn:disabled .req-text {
+  color: #a00000;
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;
   margin-top: 10px;
 }
 
-.actions button {
+.ok-btn {
   padding: 4px 12px;
   border: 2px solid;
   border-color: #dfdfdf #404040 #404040 #dfdfdf;
   background: #c0c0c0;
   cursor: pointer;
+  font-weight: bold;
 }
-.actions button:active {
+.ok-btn:active {
   border-color: #404040 #dfdfdf #dfdfdf #404040;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Transition Animations */
